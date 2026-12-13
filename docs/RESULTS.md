@@ -12,7 +12,7 @@ The current experiments use the Flame Steak sequence with 299 NTC updates. Most 
 | QUIC pilot | 30 NTC updates, 120 stages, and 30 additions files delivered locally |
 | HashGrid block mapping | NTC 114 mapping checked against 12 sampled tiny-cuda-nn gradients |
 
-The stage verification report is included at `research/results/wire_stage_verification.json`. A three-frame subset of the reconstruction metrics is in `research/results/metrics_113_115.csv`.
+The stage verification report is included at [`research/results/wire_stage_verification.json`](../research/results/wire_stage_verification.json). A three-frame subset of the reconstruction metrics is in [`research/results/metrics_113_115.csv`](../research/results/metrics_113_115.csv).
 
 ## Reconstruction with partial weights
 

@@ -16,7 +16,6 @@
 
 ## Reproduce the experiments
 
-- [GPU validation](GPU_VALIDATION.md) covers the additional receiver files and CUDA checks.
-- [Experiments](EXPERIMENTS.md) describes stage generation, integrity checks and progressive reconstruction.
-- [Results](RESULTS.md) explains the reference models and measurement protocols.
-- [Playback details](PLAYBACK.md) documents the rendering and timing choices in the homepage demonstration.
+- [GPU validation](GPU_VALIDATION.md) — the additional receiver files and CUDA checks.
+- [Experiments](EXPERIMENTS.md) — stage generation, integrity checks and progressive reconstruction.
+- [Results](RESULTS.md) — reference models and measurement protocols.

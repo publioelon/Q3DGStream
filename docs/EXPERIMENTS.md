@@ -1,12 +1,12 @@
 # Reproducing the experiments
 
-The scripts under `research/` use the Flame Steak sequence and a saved INT4 keep05 PQAT run. The scene geometry, NTC checkpoints, saved Gaussian states, SalFoM predictions, and generated stage files are external inputs, not part of the Git repository.
+The scripts under [`research/`](../research/) use the Flame Steak sequence and a saved INT4 keep05 PQAT run. The scene geometry, NTC checkpoints, saved Gaussian states, SalFoM predictions, and generated stage files are external inputs, not part of the Git repository.
 
 CUDA inference uses PyTorch and tiny-cuda-nn. Start with [Ubuntu installation](linux.md) and [GPU validation](GPU_VALIDATION.md) if the machine has not been prepared. From the repository root, activate the environment and load the portable dataset paths with `source scripts/env.sh` before running the commands below.
 
 ## Priority generation
 
-`research/priority/dynamic_299/` contains the SalFoM timeline preparation, per-frame sensitivity measurements, and stage writer.
+[`research/priority/dynamic_299/`](../research/priority/dynamic_299/) contains the SalFoM timeline preparation, per-frame sensitivity measurements, and stage writer.
 
 ```bash
 cd research/priority/dynamic_299
@@ -58,10 +58,10 @@ python3 research/evaluation/qntc_299_priority_eval.py \
 
 The evaluator computes the NTC transformation for saved Gaussian input states. Saliency-prioritized block reception is compared with five randomized orders. Each frame's partial NTC is compared against the **full compressed NTC for that same frame**.
 
-For rotation analysis, use `research/evaluation/qntc_299_priority_eval_rotation_v2.py`, which makes the zero-length quaternion fallback explicit. Viewport and rendered-image evaluation require a separately controlled rendering protocol.
+For rotation analysis, use [`research/evaluation/qntc_299_priority_eval_rotation_v2.py`](../research/evaluation/qntc_299_priority_eval_rotation_v2.py), which makes the zero-length quaternion fallback explicit. Viewport and rendered-image evaluation require a separately controlled rendering protocol.
 
 ## Saved results
 
-`research/results/wire_stage_verification.json` records the 299-stage integrity check. `research/results/metrics_113_115.csv` contains the small reconstruction sample. The full experiment's large datasets and output traces are not distributed through Git.
+[`research/results/wire_stage_verification.json`](../research/results/wire_stage_verification.json) records the 299-stage integrity check. [`research/results/metrics_113_115.csv`](../research/results/metrics_113_115.csv) contains the small reconstruction sample. The full experiment's large datasets and output traces are not distributed through Git.
 
 The [Results](RESULTS.md) page summarizes completed measurements and distinguishes the older 50-frame image-quality evaluation from the later 299-update protocol.

@@ -10,8 +10,6 @@ QS-3DGStream streams a dynamic 3D scene by sending small neural networks that up
   </a>
 </p>
 
-*Flame Steak, camera 00.* The clips start at the first rendered frame. The V³ panels pair modified renders with the original V³ playback timing. QS caches the initial scene and refresh data, while V³ caches only the camera. [Playback details](docs/PLAYBACK.md)
-
 ## Contents
 
 - [Installation](#installation)

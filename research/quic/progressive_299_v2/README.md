@@ -8,7 +8,7 @@ The code preserves the original Gaussian attributes and colors.
 
 ## Integrating the receiver
 
-Use the integrated Q3DGStream viewer with its progressive hooks in `main.py` and `renderer_cuda.py`. The installer checks those hooks and replaces only the two experimental sidecars.
+Use the integrated Q3DGStream viewer with its progressive hooks in [`main.py`](../../../main.py) and [`renderer_cuda.py`](../../../renderer_cuda.py). The installer checks those hooks and replaces only the two experimental sidecars.
 
 With the viewer and sender stopped:
 
@@ -55,7 +55,7 @@ Logs are written to `$Q3DGSTREAM_LOG_DIR/progressive_receiver_v2.log` and `$Q3DG
 
 ## Interpretation
 
-The v2 sender uses the saved binary HashGrid dependency map for NTC 114 together with an interpolated SalFoM timeline. Its ordering is not the full per-frame gradient-based ranking from `research/priority/dynamic_299/`.
+The v2 sender uses the saved binary HashGrid dependency map for NTC 114 together with an interpolated SalFoM timeline. Its ordering is not the full per-frame gradient-based ranking from [`research/priority/dynamic_299/`](../../priority/dynamic_299/).
 
 The four stages are ordered groups of weight records, not independently decodable geometric regions. The code was checked against synthetic CPU stages and the previous receiver hooks. Live CUDA playback must be checked separately before treating this historical experiment as a performance result.
 

@@ -38,7 +38,7 @@ The default output directory is `$Q3DGSTREAM_PRIORITIES_DIR/`:
 
 - `orders/NTC_XXXXXX.npz` contains the block ranking and spatial group priorities.
 - `stages/NTC_XXXXXX_P0.qblk` through `P3.qblk` contain the original indexed 40-byte INT4 records.
-- `check_schedule.py` verifies that the staged records match the source compressed checkpoint.
+- [`check_schedule.py`](check_schedule.py) verifies that the staged records match the source compressed checkpoint.
 
 ## Notes on the measurement
 

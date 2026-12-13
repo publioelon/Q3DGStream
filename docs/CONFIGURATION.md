@@ -2,7 +2,7 @@
 
 Q3DGStream keeps source code separate from scene assets, checkpoints, intermediate files, and local TLS credentials. By default, external data belongs under `data/` at the repository root. That directory is ignored by Git.
 
-Scripts use `q3dg_paths.py` (Python) and `scripts/env.sh` (Bash) to resolve the same locations. You can use the default directory layout or override individual paths with environment variables.
+Scripts use [`q3dg_paths.py`](../q3dg_paths.py) (Python) and [`scripts/env.sh`](../scripts/env.sh) (Bash) to resolve the same locations. You can use the default directory layout or override individual paths with environment variables.
 
 ## Default layout
 
@@ -42,7 +42,7 @@ Environment variables take precedence over the defaults. Use **absolute paths** 
 
 ## Python environment
 
-Install a new Python environment with `./scripts/setup_linux_venv.sh`. The default is a local `.venv/` directory. To reuse an existing environment, activate it before executing the scripts:
+Install a new Python environment with [`./scripts/setup_linux_venv.sh`](../scripts/setup_linux_venv.sh). The default is a local `.venv/` directory. To reuse an existing environment, activate it before executing the scripts:
 
 ```bash
 source /path/to/virtualenv/bin/activate
@@ -50,7 +50,7 @@ source scripts/env.sh
 python3 q3dgstream.py doctor
 ```
 
-`scripts/env.sh` will also activate the local `.venv/` if no environment is active. It exports the data, cache, and TLS locations for the Bash launchers.
+[`scripts/env.sh`](../scripts/env.sh) will also activate the local `.venv/` if no environment is active. It exports the data, cache, and TLS locations for the Bash launchers.
 
 ## Local QUIC certificate
 

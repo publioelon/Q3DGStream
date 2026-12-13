@@ -17,7 +17,7 @@ python3 q3dgstream.py doctor
 
 ## CUDA and scene setup
 
-Install the dependencies with `./scripts/setup_linux_venv.sh`, or activate an existing compatible environment:
+Install the dependencies with [`./scripts/setup_linux_venv.sh`](../scripts/setup_linux_venv.sh), or activate an existing compatible environment:
 
 ```bash
 source .venv/bin/activate

@@ -16,7 +16,7 @@ For changes to CUDA inference, the rasterizer, or the QUIC receiver, also run th
 
 ## Code and experiments
 
-Keep viewer changes near `main.py` and `renderer_cuda.py`. Compression, saliency, transport, and analysis scripts belong under `research/`.
+Keep viewer changes near [`main.py`](main.py) and [`renderer_cuda.py`](renderer_cuda.py). Compression, saliency, transport, and analysis scripts belong under [`research/`](research/).
 
 A new experiment should record its inputs, checkpoint format, random seeds, frame range, and output path. Expose machine-specific directories as arguments where possible rather than embedding them in new scripts.
 

@@ -1,6 +1,6 @@
 # Progressive NTC transmission over QUIC
 
-The QUIC code lives under `research/quic/`. It includes the original FP32 transmission experiment, staged INT4 delivery, and an adapter that sends saliency-ranked blocks for the 299-update Flame Steak sequence.
+The QUIC code lives under [`research/quic/`](../research/quic/). It includes the original FP32 transmission experiment, staged INT4 delivery, and an adapter that sends saliency-ranked blocks for the 299-update Flame Steak sequence.
 
 The experimental sender transmits Gaussian additions and four `.qblk` files per NTC, in the order P0, P1, P2, P3. Each stage carries network parameter blocks. Their priority is chosen before sending, and QUIC is used as the reliable transport.
 
@@ -8,18 +8,16 @@ The experimental sender transmits Gaussian additions and four `.qblk` files per 
 
 | Directory | Experiment |
 | --- | --- |
-| `fp32_reference/` | FP32 QUIC sender and reference cache checks |
-| `progressive_pilot_v1/` | Initial receiver and progressive stage sender |
-| `progressive_299_v2/` | Bounded CPU decoding and per-NTC stage updates |
-| `dynamic_priority_adapter/` | Per-frame saliency-ranked stages and Gaussian additions |
+| [`fp32_reference/`](../research/quic/fp32_reference/) | FP32 QUIC sender and reference cache checks |
+| [`progressive_pilot_v1/`](../research/quic/progressive_pilot_v1/) | Initial receiver and progressive stage sender |
+| [`progressive_299_v2/`](../research/quic/progressive_299_v2/) | Bounded CPU decoding and per-NTC stage updates |
+| [`dynamic_priority_adapter/`](../research/quic/dynamic_priority_adapter/) | Per-frame saliency-ranked stages and Gaussian additions |
 
 The sender and evaluation code are available in Git. The most recent CUDA viewer and receiver modifications are still being integrated from the working local installation. The source checks alone do not establish that a fresh clone can render progressive QUIC updates.
 
 The [GPU validation guide](GPU_VALIDATION.md) covers a read-only source preview, safe integration into a separate checkout, CUDA inference tests, and live receiver tests.
 
-The [NTC prefetch code](../research/quic/async_preparation/README.md) used
-in the Quinn tests is also available here. It is not yet wired into this
-repository's live viewer.
+The live viewer does not yet use the [NTC prefetch code](../research/quic/async_preparation/README.md) from the Quinn tests.
 
 ## Receiver behavior
 

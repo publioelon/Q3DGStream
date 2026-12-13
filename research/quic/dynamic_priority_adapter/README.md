@@ -1,6 +1,6 @@
 # Dynamic NTC priority streaming
 
-This sender transmits precomputed, saliency-ordered INT4 stages over QUIC. It uses the validated `.qblk` files from `research/priority/dynamic_299/` without recomputing their order, together with the original Gaussian additions for each frame.
+This sender transmits precomputed, saliency-ordered INT4 stages over QUIC. It uses the validated `.qblk` files from [`research/priority/dynamic_299/`](../../priority/dynamic_299/) without recomputing their order, together with the original Gaussian additions for each frame.
 
 The pilot uses application-level priority ordering. QUIC transports the files reliably, but the code does not modify QUIC's internal stream scheduler.
 

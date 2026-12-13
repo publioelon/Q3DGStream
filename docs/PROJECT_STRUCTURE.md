@@ -1,18 +1,16 @@
 # Source layout
 
-The repository keeps the viewer, model code, research experiments, and tests in separate directories.
-
 | Location | Purpose |
 | --- | --- |
-| `main.py`, `renderer_cuda.py`, `renderer_ogl.py` | Dynamic Gaussian viewer and renderers |
-| `NTC.py`, `quantize_ntcs.py` | Neural Transformation Cache and quantization utilities |
-| `live_tcp.py`, `tcp_fvv_sender.py` | Reference TCP streaming path |
-| `q3dgstream.py` | Small command-line interface for stage inspection and tests |
-| `research/priority/` | Saliency, HashGrid influence, and block ranking experiments |
-| `research/quic/` | QUIC transport and progressive receiver experiments |
-| `research/evaluation/` | Compression and reconstruction measurements |
-| `scripts/` | Setup, synchronization, and GPU validation tools |
-| `tests/` | Python source and binary format tests |
+| [`main.py`](../main.py), [`renderer_cuda.py`](../renderer_cuda.py), [`renderer_ogl.py`](../renderer_ogl.py) | Dynamic Gaussian viewer and renderers |
+| [`NTC.py`](../NTC.py), [`quantize_ntcs.py`](../quantize_ntcs.py) | Neural Transformation Cache and quantization utilities |
+| [`live_tcp.py`](../live_tcp.py), [`tcp_fvv_sender.py`](../tcp_fvv_sender.py) | Reference TCP streaming path |
+| [`q3dgstream.py`](../q3dgstream.py) | Small command-line interface for stage inspection and tests |
+| [`research/priority/`](../research/priority/) | Saliency, HashGrid influence, and block ranking experiments |
+| [`research/quic/`](../research/quic/) | QUIC transport and progressive receiver experiments |
+| [`research/evaluation/`](../research/evaluation/) | Compression and reconstruction measurements |
+| [`scripts/`](../scripts/) | Setup, synchronization, and GPU validation tools |
+| [`tests/`](../tests/) | Python source and binary format tests |
 | [`docs/`](README.md) | Installation notes, method, formats, and results |
 | [`visuals/`](../visuals/) | [Flame Steak comparison](PLAYBACK.md) in GIF and MP4 formats |
 
