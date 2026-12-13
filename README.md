@@ -36,7 +36,7 @@ python3 research/quic/priority_transport/adaptive.py run \
 
 ## Local viewer
 
-Download the *Flame Steak* scene or set `Q3DGSTREAM_SCENE_DIR` to an existing copy. The TCP example uses a dedicated cache that the receiver clears on startup.
+Download the [Flame Steak](https://drive.google.com/file/d/1AXDqSzSaT_uNu_DhKeSmZmrBAfuOhWYY/view?usp=drive_link) scene or set `Q3DGSTREAM_SCENE_DIR` to an existing copy. The TCP example uses a dedicated cache that the receiver clears on startup.
 
 ```bash
 ./scripts/download_flame_steak.sh
@@ -58,4 +58,4 @@ python tcp_fvv_sender.py --host 127.0.0.1 --port 5001 \
 
 QS-3DGStream is released under the [MIT License](LICENSE).
 
-This work builds on [3DGStream](https://github.com/SJoJoK/3DGStream), [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting) and [tiny-cuda-nn](https://github.com/NVlabs/tiny-cuda-nn). The playback comparison includes [V³](https://github.com/AuthorityWang/VideoGS).
+This work builds on [3DGStream](https://github.com/SJoJoK/3DGStream), [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting) and [tiny-cuda-nn](https://github.com/NVlabs/tiny-cuda-nn). We use [SalFoM](https://github.com/mr17m/SalFoM---Video-Saliency-Prediction) for video saliency prediction. The playback comparison includes [V³](https://github.com/AuthorityWang/VideoGS).

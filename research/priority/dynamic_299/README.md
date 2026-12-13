@@ -1,6 +1,6 @@
 # Saliency-aware NTC block ranking
 
-The ranking code interpolates the multiview SalFoM scores and estimates each retained block’s influence on the motion of persistent Gaussians. Gradient probes use the initial Gaussian positions. The sender assigns blocks to four priority stages for each NTC.
+The ranking code interpolates the multiview [SalFoM](https://github.com/mr17m/SalFoM---Video-Saliency-Prediction) scores and estimates each retained block’s influence on the motion of persistent Gaussians. Gradient probes use the initial Gaussian positions. The sender assigns blocks to four priority stages for each NTC.
 
 From the repository root, configure the [data paths](../../../docs/CONFIGURATION.md) and run the following commands.
 

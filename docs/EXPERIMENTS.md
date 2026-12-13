@@ -1,6 +1,6 @@
 # INT4 priority evaluation
 
-The [ranking scripts](../research/priority/dynamic_299/) use the Flame Steak scene, INT4 keep05 checkpoints, saved Gaussian states and SalFoM predictions. Configure the [input paths](CONFIGURATION.md) before running the commands below.
+The [ranking scripts](../research/priority/dynamic_299/) use the [Flame Steak](https://drive.google.com/file/d/1AXDqSzSaT_uNu_DhKeSmZmrBAfuOhWYY/view?usp=drive_link) scene, INT4 keep05 checkpoints, saved Gaussian states and [SalFoM](https://github.com/mr17m/SalFoM---Video-Saliency-Prediction) predictions. Configure the [input paths](CONFIGURATION.md) before running the commands below.
 
 ## Generate priority stages
 
