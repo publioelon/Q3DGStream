@@ -22,8 +22,8 @@ from analyze_arrival_order import read_orders, summarize as summarize_arrival_or
 
 HERE = Path(__file__).resolve().parent
 MODES = (
-    "original", "sequential", "concurrent", "amirali_fifo", "amirali_strict",
-    "amirali_weighted", "p0_first",
+    "original", "sequential", "concurrent", "fifo", "strict_priority",
+    "weighted_priority", "p0_first",
 )
 QUINN_POLICIES = ("equal", "tiered")
 

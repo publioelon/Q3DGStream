@@ -19,7 +19,7 @@ use tokio::sync::{mpsc, Barrier, Mutex};
 
 const HEADER_LEN: usize = 14; // frame:u32, tier:u8, selected:u8, length:u64
 const MAX_GROUP: usize = 2 * 1024 * 1024;
-const CHUNK_SIZE: usize = 8192; // Match Amirali's 8 KiB application chunks.
+const CHUNK_SIZE: usize = 8192;
 const CHUNK_META_LEN: usize = 16; // offset:u64, total-group-bytes:u64
 const CHUNK_FLAG: u8 = 0x80;
 const VOD_REQUEST_WINDOW: u32 = 12;
@@ -126,7 +126,7 @@ fn options() -> Result<Options> {
         || !matches!(o.scheduling_mode.as_str(), "adaptive" | "sequential_equal" |
             "concurrent_equal" | "concurrent_priority" | "sequential_priority" |
             "p0_first_priority" | "sequential" | "concurrent" | "p0_first" |
-            "original" | "amirali_fifo" | "amirali_strict" | "amirali_weighted")
+            "original" | "fifo" | "strict_priority" | "weighted_priority")
         || !matches!(o.quinn_priority.as_str(), "equal" | "tiered" | "legacy")
         || !matches!(o.bandwidth_estimator.as_str(), "hybrid" | "goodput")
         || !matches!(o.tier_selection.as_str(), "full" | "fixed" | "adaptive" | "buffer")
@@ -191,6 +191,10 @@ fn transport_sampler(conn: Connection, received: Option<Arc<Counters>>) -> tokio
             transport_sample(&conn, received.as_deref());
         }
     })
+}
+
+fn uses_chunk_scheduler(mode: &str) -> bool {
+    matches!(mode, "fifo" | "strict_priority" | "weighted_priority")
 }
 
 // An explicit policy is mandatory in the priority matrix. "legacy" keeps
@@ -485,7 +489,7 @@ async fn receive_bi(mut send: SendStream, mut recv: RecvStream, folder: PathBuf,
                     start: u32, end: u32, fps: f64, playout: f64) -> Result<bool> {
     let data = recv.read_to_end(MAX_GROUP + HEADER_LEN + CHUNK_META_LEN).await?;
     let eof = receive_payload(data, folder, c, chunks, started, start, end, fps, playout).await?;
-    // Amirali-style admission frees a slot on a validated application ACK,
+    // Chunk admission frees a slot on a validated application ACK,
     // not merely on write_all or a QUIC transport-level acknowledgment.
     send.write_all(b"OK").await?;
     send.finish()?;
@@ -659,7 +663,7 @@ impl AdmissionQueue {
     }
 
     fn push(&mut self, job: ChunkJob) {
-        if self.policy == "amirali_fifo" { self.fifo.push_back(job); }
+        if self.policy == "fifo" { self.fifo.push_back(job); }
         else { self.tiers[job.tier].push_back(job); }
     }
 
@@ -669,9 +673,9 @@ impl AdmissionQueue {
 
     fn pop(&mut self) -> Option<ChunkJob> {
         match self.policy.as_str() {
-            "amirali_fifo" => self.fifo.pop_front(),
-            "amirali_strict" => self.tiers.iter_mut().find_map(VecDeque::pop_front),
-            "amirali_weighted" => {
+            "fifo" => self.fifo.pop_front(),
+            "strict_priority" => self.tiers.iter_mut().find_map(VecDeque::pop_front),
+            "weighted_priority" => {
                 for _ in 0..self.cycle.len() {
                     let tier = self.cycle[self.position];
                     self.position = (self.position + 1) % self.cycle.len();
@@ -688,7 +692,7 @@ async fn send_chunk(conn: Connection, job: ChunkJob, started: Instant,
                     tiered: bool) -> Result<()> {
     wait_for_tier(job.frame_start, job.delay_ms).await;
     let (mut send, mut recv) = conn.open_bi().await?;
-    // Every Amirali 8 KiB chunk is an independent QUIC stream. The matrix
+    // Each 8 KiB chunk is an independent QUIC stream. The matrix
     // varies Quinn's native priority independently of application admission.
     let value = native_priority_value(job.tier, tiered);
     send.set_priority(value)?;
@@ -859,8 +863,7 @@ async fn run_sender(o: &Options) -> Result<()> {
     let conn = endpoint.connect(peer, "localhost")?.await?;
     let started = Instant::now();
     let tiered = native_tiered(&o.scheduling_mode, &o.quinn_priority);
-    let is_amirali = o.scheduling_mode.starts_with("amirali_");
-    let (chunk_sender, chunk_worker) = if is_amirali {
+    let (chunk_sender, chunk_worker) = if uses_chunk_scheduler(&o.scheduling_mode) {
         let (tx, rx) = mpsc::unbounded_channel::<ChunkJob>();
         let worker_conn = conn.clone();
         let worker_mode = o.scheduling_mode.clone();
@@ -1122,8 +1125,18 @@ mod admission_tests {
     use super::*;
 
     #[test]
+    fn only_chunk_schedulers_use_the_admission_worker() {
+        for mode in ["fifo", "strict_priority", "weighted_priority"] {
+            assert!(uses_chunk_scheduler(mode));
+        }
+        for mode in ["p0_first", "concurrent", "original", "sequential_priority"] {
+            assert!(!uses_chunk_scheduler(mode));
+        }
+    }
+
+    #[test]
     fn quinn_priority_is_independent_of_application_admission() {
-        assert!(native_tiered("amirali_fifo", "tiered"));
+        assert!(native_tiered("fifo", "tiered"));
         assert!(native_tiered("original", "tiered"));
         assert!(!native_tiered("concurrent_priority", "equal"));
         assert_eq!(native_priority_value(0, true), 30);
@@ -1146,7 +1159,7 @@ mod admission_tests {
 
     #[test]
     fn fifo_preserves_arrival_order() {
-        let mut q = AdmissionQueue::new("amirali_fifo");
+        let mut q = AdmissionQueue::new("fifo");
         for tier in [3, 2, 0, 1] { q.push(job(tier)); }
         let got: Vec<_> = (0..4).map(|_| q.pop().unwrap().tier).collect();
         assert_eq!(got, vec![3, 2, 0, 1]);
@@ -1155,7 +1168,7 @@ mod admission_tests {
 
     #[test]
     fn strict_selects_highest_priority_pending() {
-        let mut q = AdmissionQueue::new("amirali_strict");
+        let mut q = AdmissionQueue::new("strict_priority");
         for tier in [3, 1, 0, 2] { q.push(job(tier)); }
         let got: Vec<_> = (0..4).map(|_| q.pop().unwrap().tier).collect();
         assert_eq!(got, vec![0, 1, 2, 3]);
@@ -1163,7 +1176,7 @@ mod admission_tests {
 
     #[test]
     fn weighted_has_eight_four_two_one_admission_cycle() {
-        let mut q = AdmissionQueue::new("amirali_weighted");
+        let mut q = AdmissionQueue::new("weighted_priority");
         for tier in 0..4 { for _ in 0..16 { q.push(job(tier)); } }
         let got: Vec<_> = (0..15).map(|_| q.pop().unwrap().tier).collect();
         assert_eq!(got, [vec![0; 8], vec![1; 4], vec![2; 2], vec![3]].concat());

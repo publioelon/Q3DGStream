@@ -15,7 +15,7 @@ PROFILES={
  'dynamic':['delay','10ms','rate','20mbit'],
  'controlled':['delay','10ms','rate','28mbit'],
 }
-METHODS=['original','sequential','concurrent','p0_first','amirali_fifo','amirali_strict','amirali_weighted']
+METHODS=['original','sequential','concurrent','p0_first','fifo','strict_priority','weighted_priority']
 
 def phase_plan(profile):
     if profile=='controlled':

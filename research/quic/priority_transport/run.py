@@ -11,17 +11,22 @@ METHODS = {
     "sequential": "sequential",
     "concurrent": "concurrent",
     "p0-first": "p0_first",
-    "fifo": "amirali_fifo",
-    "strict": "amirali_strict",
-    "weighted": "amirali_weighted",
+    "fifo": "fifo",
+    "strict_priority": "strict_priority",
+    "weighted_priority": "weighted_priority",
 }
+
+
+def scheduler_name(name):
+    aliases = {"strict": "strict_priority", "weighted": "weighted_priority"}
+    return aliases.get(name, name)
 
 
 def main():
     parser = argparse.ArgumentParser(
         description="Compare how application writes interact with Quinn prioritization."
     )
-    parser.add_argument("method", choices=[*METHODS, "all"])
+    parser.add_argument("method", type=scheduler_name, choices=[*METHODS, "all"])
     parser.add_argument("--quinn", choices=["equal", "tiered", "both"])
     parser.add_argument("--frames", type=int, default=299)
     parser.add_argument("--reps", type=int)

@@ -20,7 +20,7 @@ python3 research/quic/priority_transport/adaptive.py prepare \
 python3 research/quic/priority_transport/adaptive.py run \
   --assets data/paired --out data/outputs/adaptive \
   --selector deadline --precision adaptive --priority tiered \
-  --submission amirali_strict
+  --scheduler strict_priority
 ```
 
 Use a new output directory for each run. The default network profile is `campus`. Select `--profile loss` for 20 ms delay and 2% random packet loss.
@@ -30,6 +30,6 @@ Use a new output directory for each run. The default network profile is `campus`
 | `--selector` | `deadline`, `buffer`, `fixed` |
 | `--precision` | `adaptive`, `int2`, `int4` |
 | `--priority` | `tiered`, `equal` |
-| `--submission` | `amirali_strict`, `p0_first`, `concurrent` |
+| `--scheduler` | `strict_priority`, `fifo`, `weighted_priority`, `p0_first`, `concurrent` |
 
 [Adaptive playback](../research/quic/priority_transport/adaptive.py) prepares the session. [Quinn](../research/quic/priority_transport/src/main.rs) transmits the selected stages. The [receiver](../research/quic/priority_transport/live_client.py) applies the updates in order and records playback events.

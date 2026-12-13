@@ -54,7 +54,7 @@ SCHEDULING_MODES = (
     "adaptive", "sequential_equal", "concurrent_equal",
     "concurrent_priority", "p0_first_priority", "sequential_priority",
     "sequential", "concurrent", "p0_first",
-    "original", "amirali_fifo", "amirali_strict", "amirali_weighted",
+    "original", "fifo", "strict_priority", "weighted_priority",
 )
 
 
@@ -633,7 +633,7 @@ if __name__ == "__main__":
     p.add_argument("--initial-mbps", type=float,
                    help="Optional initial capacity ceiling; profile runs default to maximum profile rate")
     p.add_argument("--scheduling-mode", choices=SCHEDULING_MODES, default="adaptive",
-                   help="Adaptive, original stage-by-stage, Quinn writes, or Amirali chunk admission")
+                   help="Adaptive, original stage-by-stage, Quinn writes, or chunk scheduling")
     p.add_argument("--quinn-priority", choices=("equal", "tiered", "legacy"), default="legacy",
                    help="Native Quinn priority independent of application admission; matrix uses equal/tiered")
     p.add_argument("--tier-selection", choices=("full", "fixed", "adaptive", "buffer"), default="full",
@@ -641,7 +641,7 @@ if __name__ == "__main__":
     p.add_argument("--precision-policy", choices=("fixed2", "fixed4", "adaptive"), default="fixed4")
     p.add_argument("--fixed-tiers", type=int, choices=range(1, 5), default=4)
     p.add_argument("--max-inflight", type=int, choices=range(1, 129), default=16,
-                   help="Maximum in-flight chunks for Amirali's application-level policies")
+                   help="Maximum in-flight chunks for chunk schedulers")
     p.add_argument("--rate-profile", default="",
                    help="netns only: comma-separated elapsed_seconds:Mbps, e.g. 0:20,3:5,6:10")
     p.add_argument("--wifi-impairment", choices=tuple(WIFI_IMPAIRMENTS),

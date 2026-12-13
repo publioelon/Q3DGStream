@@ -19,8 +19,8 @@ class SchedulingExperimentTests(unittest.TestCase):
 
     def test_all_experiment_modes_are_distinct_from_adaptive(self):
         self.assertEqual(set(MODES), {
-            "original", "sequential", "concurrent", "amirali_fifo",
-            "amirali_strict", "amirali_weighted", "p0_first",
+            "original", "sequential", "concurrent", "fifo",
+            "strict_priority", "weighted_priority", "p0_first",
         })
         self.assertTrue(set(MODES).issubset(set(SCHEDULING_MODES)))
         self.assertNotIn("adaptive", MODES)
@@ -29,9 +29,9 @@ class SchedulingExperimentTests(unittest.TestCase):
     def test_chunk_modes_use_quinn_and_application_ack(self):
         source = (Path(__file__).parent / "src/main.rs").read_text()
         self.assertIn("const CHUNK_SIZE: usize = 8192;", source)
-        self.assertIn('"amirali_strict" =>', source)
-        self.assertIn('"amirali_weighted" =>', source)
-        self.assertIn('"amirali_fifo" =>', source)
+        self.assertIn('"strict_priority" =>', source)
+        self.assertIn('"weighted_priority" =>', source)
+        self.assertIn('"fifo" =>', source)
         self.assertIn('let value = native_priority_value(job.tier, tiered);', source)
         self.assertIn('send.set_priority(value)?;', source)
         self.assertIn('if receipt != b"OK"', source)

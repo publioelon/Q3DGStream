@@ -155,7 +155,7 @@ def build_command(args):
            '--precision-policy', {'adaptive': 'adaptive', 'int2': 'fixed2', 'int4': 'fixed4'}[args.precision],
            '--tier-selection', {'deadline': 'adaptive', 'buffer': 'buffer', 'fixed': 'fixed'}[args.selector],
            '--fixed-tiers', str(args.tiers), '--quinn-priority', args.priority,
-           '--scheduling-mode', args.submission, '--bandwidth-estimator', args.estimator,
+           '--scheduling-mode', args.scheduler, '--bandwidth-estimator', args.estimator,
            '--feedback-ms', '50', '--initial-mbps', '70', '--utilization', '.92',
            '--sample-network', '--timeout', '300', '--delivery-timeout-ms', '90000']
     if args.profile == 'controlled':
@@ -245,7 +245,7 @@ def parser():
     a.add_argument('--startup-ms', type=float, default=500)
     a.add_argument('--max-buffer-frames', type=int, default=60)
     a.add_argument('--priority', choices=('equal', 'tiered'), default='tiered')
-    a.add_argument('--submission', choices=('p0_first', 'concurrent', 'amirali_strict'), default='p0_first')
+    a.add_argument('--scheduler', choices=('p0_first', 'concurrent', 'strict_priority', 'fifo', 'weighted_priority'), default='p0_first')
     a.add_argument('--estimator', choices=('hybrid', 'goodput'), default='hybrid')
     a.add_argument('--capture-every', type=int, default=30)
     a.add_argument('--camera-config', type=Path)

@@ -1,7 +1,7 @@
 import argparse,hashlib,json
 from pathlib import Path
 import pytest
-from adaptive import build_command,trace_profile
+from adaptive import build_command,trace_profile,parser
 
 
 def assets(tmp_path):
@@ -16,7 +16,7 @@ def assets(tmp_path):
 
 def args(root,**changes):
     values=dict(assets=root,out=root.parent/'run',profile='campus',selector='deadline',precision='adaptive',
-                tiers=4,frames=299,startup_ms=500.,max_buffer_frames=60,priority='tiered',submission='p0_first',
+                tiers=4,frames=299,startup_ms=500.,max_buffer_frames=60,priority='tiered',scheduler='p0_first',
                 estimator='hybrid',capture_every=30,camera_config=None)
     values.update(changes);return argparse.Namespace(**values)
 
@@ -79,3 +79,13 @@ def test_public_run_command_uses_only_supported_runner_flags(tmp_path):
     # argparse --help exits early, so check generated option tokens against help.
     for value in command[3:]:
         if value.startswith('--'):assert value in result.stdout
+
+
+@pytest.mark.parametrize("scheduler", ["strict_priority", "fifo", "weighted_priority", "p0_first", "concurrent"])
+def test_scheduler_reaches_transport(tmp_path, scheduler):
+    options = parser().parse_args([
+        "run", "--assets", str(assets(tmp_path)), "--out", str(tmp_path / "run"),
+        "--scheduler", scheduler,
+    ])
+    cmd = build_command(options)
+    assert cmd[cmd.index("--scheduling-mode") + 1] == scheduler

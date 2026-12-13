@@ -31,7 +31,7 @@ The [Quinn implementation](research/quic/priority_transport/) includes the deadl
 python3 research/quic/priority_transport/adaptive.py run \
   --assets data/paired --out data/outputs/adaptive \
   --selector deadline --precision adaptive --priority tiered \
-  --submission amirali_strict
+  --scheduler strict_priority
 ```
 
 ## Local viewer
