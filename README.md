@@ -1,75 +1,116 @@
-# Q3DGStream
+# QS-3DGStream: Saliency-Driven Adaptive Streaming of Dynamic 3D Gaussian Splatting over QUIC
 
-### Saliency-Driven Adaptive Streaming of Dynamic 3D Gaussian Splatting over QUIC
+[Video](https://raw.githubusercontent.com/publioelon/Q3DGStream/main/visuals/Flame-Steak-all-v2.mp4) | [Method](docs/ARCHITECTURE.md) | [Quickstart](docs/QUICKSTART.md) | [Documentation](docs/README.md) | [Experiments](docs/EXPERIMENTS.md) | [Results](docs/RESULTS.md)
 
-Q3DGStream explores progressive transmission of dynamic 3D Gaussian Splatting (3DGS) scenes. Instead of repeatedly sending the scene geometry, it transmits compact Neural Transformation Caches (NTCs) that update the Gaussians at the receiver. Saliency predictions help decide which parts of each NTC should arrive first.
+QS-3DGStream streams a dynamic 3D scene by sending small neural networks that update the motion of the Gaussians at the receiver. When a playback deadline is close, the sender prioritizes the weights that most affect visually salient regions.
 
-The implementation extends [3DGStream](https://github.com/SJoJoK/3DGStream) with sparse INT4 NTCs, per-frame weight prioritization, and experimental QUIC streaming.
+<p align="center">
+  <a href="https://raw.githubusercontent.com/publioelon/Q3DGStream/main/visuals/Flame-Steak-all-v2.mp4">
+    <img src="visuals/Flame-Steak-all-v2.gif" width="100%" alt="Flame Steak from camera 00. The top row shows QS-3DGStream and V³ on a clean link. The bottom row adds 20 ms delay and 2% packet loss and includes fixed INT4 with FIFO scheduling.">
+  </a>
+</p>
 
-[Quickstart](docs/QUICKSTART.md) · [Configuration](docs/CONFIGURATION.md) · [Method](docs/ARCHITECTURE.md) · [Experiments](docs/EXPERIMENTS.md) · [Results](docs/RESULTS.md)
+*Flame Steak, camera 00.* The clips start at the first rendered frame. The V³ panels pair modified renders with the original V³ playback timing. QS caches the initial scene and refresh data, while V³ caches only the camera. [Playback details](docs/PLAYBACK.md)
 
-## Getting started
+## Contents
 
-The command-line tools for inspecting NTC stages and running the unit tests work without CUDA:
+- [Installation](#installation)
+- [Scene preparation](#scene-preparation)
+- [Real-time viewer](#real-time-viewer)
+- [Progressive streaming over QUIC](#progressive-streaming-over-quic)
+- [Evaluation](#evaluation)
+- [License and acknowledgments](#license-and-acknowledgments)
+
+## Installation
+
+Clone the repository and run the format demo with Python 3.10 or later. The demo decodes a sample INT4 weight block and runs without a GPU.
 
 ```bash
 git clone https://github.com/publioelon/Q3DGStream.git
 cd Q3DGStream
-
 python3 q3dgstream.py demo
-python3 q3dgstream.py test
+```
+
+For rendering, follow the [Ubuntu setup guide](docs/linux.md) to check the NVIDIA driver, CUDA toolkit and build tools. From the repository root, install PyTorch, tiny-cuda-nn and the Gaussian rasterizer in a local environment.
+
+```bash
+./scripts/setup_linux_venv.sh
+source .venv/bin/activate
+source scripts/env.sh
 python3 q3dgstream.py doctor
 ```
 
-The `demo` command constructs and decodes a small example of the project's `.qblk` format. To run NTC inference or render a scene, an NVIDIA GPU, PyTorch, tiny-cuda-nn, and the Gaussian rasterizer are required. See the [Ubuntu setup guide](docs/linux.md) before installing the GPU dependencies.
+If you already have a compatible environment, activate it and run `source scripts/env.sh`. The [configuration guide](docs/CONFIGURATION.md) lists the paths used by the viewer and experiments.
 
-The [Flame Steak](docs/QUICKSTART.md) example and saved experimental checkpoints are used throughout the research code. Large models and generated data are not stored in Git. Set the dataset locations through [Configuration](docs/CONFIGURATION.md); scripts use project-relative defaults when no path is specified.
+## Scene preparation
 
-## Approach
+Download the *Flame Steak* example with the environment active.
 
-An NTC takes Gaussian positions as input and predicts their motion for the next animation step. Q3DGStream compresses that network by retaining selected 64-weight parameter blocks and representing their values with INT4 quantization.
+```bash
+./scripts/download_flame_steak.sh
+```
 
-The retained blocks are then ordered according to their estimated influence on salient regions of the scene. We combine multiview SalFoM predictions with per-NTC gradient measurements to construct four transmission stages, `P0` through `P3`.
+The default scene directory is `data/scenes/flame_steak/`. The viewer loads the initial Gaussians from `init_3dgs.ply` and applies 299 Neural Transformation Cache (NTC) updates from `NTCs/`. To use a local copy, set `Q3DGSTREAM_SCENE_DIR` before sourcing `scripts/env.sh`.
 
-Each stage contains packed weights, their original block indices, and quantization scales. The receiver can reconstruct the portion of the network received so far and use it to update the Gaussians. Because successive NTCs operate on the evolving scene state, revising a partially received NTC must always start from the same pre-update Gaussian positions.
+## Real-time viewer
 
-This is **application-level ordering over QUIC**. Native QUIC stream scheduling and bandwidth-driven adaptation are separate parts of the ongoing work.
+To check the scene and renderer, run the TCP baseline in two terminals from the repository root. Activate the same Python environment in both.
 
-## Implementation
+**Terminal 1 — receiver**
 
-| Path | Contents |
+The receiver clears its TCP cache on startup. Use a dedicated cache directory.
+
+```bash
+source scripts/env.sh
+python main.py --tcp_listen 5001 --tcp_bind 127.0.0.1 \
+  --tcp_cache "$Q3DGSTREAM_CACHE_DIR/tcp" --tcp_clear_cache \
+  --frames 300 --video_fps 30 --autoplay
+```
+
+**Terminal 2 — sender**
+
+```bash
+source scripts/env.sh
+python tcp_fvv_sender.py --host 127.0.0.1 --port 5001 \
+  --root "$Q3DGSTREAM_SCENE_DIR" \
+  --start 0 --end 298 --ntc_stride 1 --no_additions
+```
+
+This example sends the NTC sequence over TCP and omits per-frame Gaussian additions. The comparison above uses a separate experimental setup.
+
+## Progressive streaming over QUIC
+
+Each NTC predicts translations and rotations from the current Gaussian positions. The sender packs retained weights into blocks of 64 INT4 values. Multiview saliency predictions and gradient measurements determine which blocks enter each priority stage, from `P0` to `P3`.
+
+The receiver can evaluate an update as soon as the required blocks arrive. If another stage arrives in time, the receiver recomputes the update from the same starting positions. This prevents it from applying the motion twice.
+
+| Component | Implementation |
 | --- | --- |
-| `main.py`, `renderer_cuda.py`, `NTC.py` | Dynamic Gaussian viewer and NTC inference |
-| `research/priority/dynamic_299/` | Saliency prediction, block ranking, and stage generation |
-| `research/priority/hashgrid_ntc114/` | Mapping HashGrid parameter blocks to affected Gaussians |
-| `research/quic/` | FP32 baseline, progressive QUIC experiments, and priority sender |
-| `research/evaluation/` | Integrity checks and partial-reconstruction measurements |
-| `scripts/`, `tests/` | Setup, GPU validation, and automated source tests |
+| Saliency and block ranking | [Per-frame priority generation](research/priority/dynamic_299/) · [HashGrid mapping](research/priority/hashgrid_ntc114/) |
+| Weight representation | [Checkpoints and stage format](docs/FORMATS.md) |
+| Sender and receiver | [QUIC experiments](research/quic/) · [Priority sender](research/quic/dynamic_priority_adapter/) |
+| Receiver preparation | [Asynchronous NTC prefetch](research/quic/async_preparation/) |
 
-The TCP viewer remains available as a reference implementation. The progressive QUIC receiver also depends on CUDA viewer changes tested in a separate local installation. Those changes are being integrated and checked before the full QUIC path is made the default in this repository.
+The public QUIC pilot orders stages in application code. The live receiver requires additional CUDA viewer modules. See [GPU validation](docs/GPU_VALIDATION.md) for integration checks and [QUIC playback](docs/QUIC.md) for the sender and receiver commands.
 
-## Experimental results
+## Evaluation
 
-For the INT4 keep05 configuration, each NTC retains **1,556 blocks** of 64 parameters. A representative packed checkpoint occupies **66,741 bytes**; its four `.qblk` stages total **62,296 bytes**, excluding scene initialization and Gaussian additions. The corresponding dense FP32 network requires approximately **7.97 MB**.
+The source and format tests require NumPy and run without CUDA.
 
-We verified the stage records against the compressed checkpoints for all **299 NTC updates**. In an offline partial-reconstruction experiment, saliency-based ordering reduced relative RMS translation error in the two highest-priority regions by approximately **77% to 78%** at 75% cumulative block reception, compared with five randomized block orders.
+```bash
+python3 q3dgstream.py test
+```
 
-These measurements use the **complete compressed NTC** as the reconstruction reference, rather than the original FP32 network. The 30-update QUIC pilot confirms local delivery of priority stages and Gaussian additions; full GPU playback and adaptive network performance are evaluated separately.
+The [experiment guide](docs/EXPERIMENTS.md) covers priority generation, verification and partial reconstruction. These experiments require external compressed checkpoints, saved scene states and saliency predictions.
 
-The evaluation scripts, protocol details, and recorded outputs are described in [Results](docs/RESULTS.md) and [Experiments](docs/EXPERIMENTS.md).
+- [Stage verification](research/results/wire_stage_verification.json) covers all 299 updates.
+- [Sample reconstruction measurements](research/results/metrics_113_115.csv) cover updates 113–115.
+- [Results](docs/RESULTS.md) report reconstruction error relative to the complete compressed NTC, local QUIC delivery and GPU preparation times.
 
-## Documentation
+See the [source layout](docs/PROJECT_STRUCTURE.md) and [contributing guide](CONTRIBUTING.md) for the code organization and test procedure.
 
-- [Quickstart](docs/QUICKSTART.md) covers installation and the original TCP streaming example.
-- [Configuration](docs/CONFIGURATION.md) describes portable dataset, cache, and log paths.
-- [Architecture](docs/ARCHITECTURE.md) describes the representation and progressive reconstruction.
-- [Data formats](docs/FORMATS.md) documents the NTC checkpoints and binary `.qblk` stages.
-- [QUIC](docs/QUIC.md) explains the transmission experiments and receiver requirements.
-- [GPU validation](docs/GPU_VALIDATION.md) provides the CUDA and playback test procedure.
-- [Contributing](CONTRIBUTING.md) describes the development and testing conventions.
+## License and acknowledgments
 
-## Acknowledgments
+This repository is distributed under the [MIT License](LICENSE).
 
-Q3DGStream builds on [3DGStream](https://github.com/SJoJoK/3DGStream), [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting), and [tiny-cuda-nn](https://github.com/NVlabs/tiny-cuda-nn). Please refer to the original projects for their publications and licenses.
-
-This repository is released under the [MIT License](LICENSE).
+QS-3DGStream builds on [3DGStream](https://github.com/SJoJoK/3DGStream), [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting) and [tiny-cuda-nn](https://github.com/NVlabs/tiny-cuda-nn). The comparison includes [V³](https://github.com/AuthorityWang/VideoGS). Please refer to the original projects for their publications and licenses.

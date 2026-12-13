@@ -13,7 +13,8 @@ The repository keeps the viewer, model code, research experiments, and tests in 
 | `research/evaluation/` | Compression and reconstruction measurements |
 | `scripts/` | Setup, synchronization, and GPU validation tools |
 | `tests/` | Python source and binary format tests |
-| `docs/` | Installation notes, method, formats, and results |
+| [`docs/`](README.md) | Installation notes, method, formats, and results |
+| [`visuals/`](../visuals/) | [Flame Steak comparison](PLAYBACK.md) in GIF and MP4 formats |
 
 Scene files, NTC weights, Gaussian state snapshots, and generated prediction data are external inputs. They are not included in the repository because of their size.
 
