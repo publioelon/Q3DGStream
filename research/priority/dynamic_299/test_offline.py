@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CPU-only synthetic tests; does not touch original PQAT/FP32 data."""
+"""CPU tests for saliency ranking and INT4 stage encoding."""
 import numpy as np
 from dynamic_priority_core import interpolate_saliency,priority_tiers,rank_retained_blocks,partition_in_four
 from qntc_progressive_wire import encode_stage,decode_stage
@@ -40,6 +40,5 @@ def main():
     print('[PASS] dynamic saliency changes tile and block ranking')
     print('[PASS] MLP decoder records first; four stages cover all records exactly once')
     print('[PASS] binary stage encoding/decoding keeps original block bytes')
-    print('[NOTE] Real CUDA gradient tests require the user\'s qntcstream environment')
 
 if __name__=='__main__':main()

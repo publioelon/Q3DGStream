@@ -1,20 +1,9 @@
 #!/usr/bin/env python3
-"""Rank retained sparse INT4 HashGrid records separately for every selected NTC.
-
-Uses saved 12-camera SalFoM 3D fused anchors (interpolated tile scores) and
-fresh gradient times weight sensitivity on each decoded sparse NTC. The probe
-coordinates are sampled from fixed initial persistent Gaussian positions;
-these are approximate local dependencies, NOT dynamic Gaussian trajectories.
-
-Nothing changes the working viewer, original FP32 checkpoints, compressed
-checkpoint bytes, or the active QUIC sender/receiver. Emits small per-frame
-order .npz files; optionally emits four exact-record .qblk QUIC stage files.
-"""
+"""Rank retained INT4 blocks using SalFoM scores and gradient probes at initial Gaussian positions."""
 from __future__ import annotations
 import argparse, json, math, os, sys, time
 from pathlib import Path
 
-# Load project-wide paths instead of machine-specific defaults.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import q3dg_paths as paths
 import numpy as np
@@ -200,7 +189,7 @@ def main():
         model.zero_grad(set_to_none=True)
         ordered_hash,rank_scores=rank_retained_blocks(h_ids,sens,tiers,sal)
         if not np.isfinite(rank_scores).all() or float(rank_scores.sum()) <= 0:
-            raise RuntimeError(f'NTC {fnum} produced zero/nonfinite sensitivity; do not invent rankings')
+            raise RuntimeError(f'NTC {fnum} produced zero/nonfinite sensitivity')
         # The 9 MLP decoder blocks precede all spatial HashGrid records.
         final_ids=np.concatenate([tail,ordered_hash]).astype(np.int32)
         decoder_score = float(np.max(rank_scores)) + max(1.0, abs(float(np.max(rank_scores))))
@@ -224,13 +213,12 @@ def main():
        'source_scene':str(scene),'wire':str(wire),'timeline':str(timeline_path),
        'source_saliency':'saved SalFoM temporal anchors, interpolated tile importance',
        'sensitivity':'gradient times weight squared on each exact decoded sparse INT4 NTC',
-       'coordinates':'sampled persistent Gaussians at initial xyz (NOT time-updated positions)',
+       'coordinates':'sampled persistent Gaussians at initial xyz',
        'wire_contents_unchanged':True,
        'interpretation':'priority schedule, not evidence of rendered image quality or original FP32 fidelity'
     }
     out.joinpath(f'run_{o.start:03d}_{o.end:03d}.json').write_text(json.dumps(meta,indent=2)+'\n')
     print('[OUTPUT]',records_dir,flush=True)
     if o.emit_stages: print('[STAGES]',stage_dir,flush=True)
-    print('[SAFE] Nothing in the viewer or source checkpoint directories was modified.',flush=True)
 
 if __name__=='__main__': main()

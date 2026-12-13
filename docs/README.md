@@ -1,20 +1,12 @@
-# QS-3DGStream documentation
+# QS-3DGStream
 
-[Project overview](../README.md) · [Playback comparison](PLAYBACK.md) · [Source layout](PROJECT_STRUCTURE.md)
-
-## Run the viewer
-
-1. [Quickstart](QUICKSTART.md) — check the stage decoder and run the TCP example.
-2. [Ubuntu setup](linux.md) — build the CUDA dependencies for rendering.
-3. [Configuration](CONFIGURATION.md) — point the viewer at a scene, checkpoints and local caches.
-
-## Follow an update from sender to receiver
-
-1. [Architecture](ARCHITECTURE.md) — how a Neural Transformation Cache updates an evolving Gaussian scene.
-2. [Data formats](FORMATS.md) — how a priority stage stores indexed INT4 weights and scales.
-3. [QUIC transmission](QUIC.md) — how the sender orders stages and the receiver refines an update.
-
-## Reproduce the experiments
-
-- [GPU validation](GPU_VALIDATION.md) — the additional receiver files and CUDA checks.
-- [Experiments](EXPERIMENTS.md) — stage generation, integrity checks and progressive reconstruction.
+| Guide | Contents |
+| --- | --- |
+| [Installation](linux.md) | CUDA environment and scene download |
+| [Configuration](CONFIGURATION.md) | Data paths, checkpoints and caches |
+| [Local viewer](../README.md#local-viewer) | TCP sender and receiver |
+| [QUIC playback](QUIC.md) | Adaptive streaming with Quinn |
+| [Method](ARCHITECTURE.md) | Saliency ranking, precision selection and scheduling |
+| [Data formats](FORMATS.md) | Checkpoints and INT4 weight blocks |
+| [Evaluation](EXPERIMENTS.md) | Stage generation and reconstruction |
+| [Playback comparison](PLAYBACK.md) | Flame Steak video and GIF |

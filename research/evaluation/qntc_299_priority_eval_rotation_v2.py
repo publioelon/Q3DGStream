@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """299-frame progressive NTC block evaluation. Run in qntcstream CUDA environment.
-Read-only inputs; compares complete INT4 NTC with partial saliency/random blocks.
+Compare saliency and random block orders against the complete INT4 NTC.
 """
 import argparse,csv,json,struct,sys,time
 from pathlib import Path
 
-# Resolve external datasets from one shared configuration.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import q3dg_paths as paths
 import numpy as np
@@ -88,7 +87,6 @@ def metrics(y,ref):
     tr=ref[:,:3].astype(np.float64)
     trms=np.sqrt(np.mean(np.sum(tr*tr,axis=1))) if len(tr) else np.nan
     # Explicit evaluation policy: zero-length quaternion update -> identity.
-    # This is NOT claimed to be the native viewer's normalization policy.
     qa=y[:,3:7].astype(np.float64).copy()
     qb=ref[:,3:7].astype(np.float64).copy()
     an=np.linalg.norm(qa,axis=1);bn=np.linalg.norm(qb,axis=1)

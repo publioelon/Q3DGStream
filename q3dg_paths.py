@@ -1,8 +1,4 @@
-"""Shared filesystem locations for Q3DGStream experiments.
-
-Paths can be set through environment variables. Generated data is kept
-outside version-controlled source files by default.
-"""
+"""Shared filesystem paths for QS-3DGStream."""
 from __future__ import annotations
 
 import os

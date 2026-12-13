@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
-"""Read-only analysis of NTC 114 HashGrid->spatial-color vs QUIC-stage overlap.
-
-Input: CSV produced by inspect_qntc_priorities.py --frame 114 --with-tiles.
-Outputs: two new CSV reports in QNTC_priority_audit; does not change any NTC or QUIC data.
-"""
+"""Analyze overlap between spatial groups and NTC priority stages."""
 import argparse
 import csv
 from collections import Counter, defaultdict
 from pathlib import Path
 
-# Resolve external datasets from one shared configuration.
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import q3dg_paths as paths
@@ -124,7 +119,6 @@ def main():
     print('QUIC stage MLP blocks:', {p: mlp_by_stage[p] for p in LABELS})
     print('\n[SAVED]', crossfile)
     print('[SAVED]', stagefile)
-    print('[SAFE] Read-only with respect to NTC checkpoints, original .qblk, scene and receiver')
 
 if __name__ == '__main__':
     main()

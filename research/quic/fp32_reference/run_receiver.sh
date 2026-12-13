@@ -17,14 +17,10 @@ mkdir -p "$Q3DGSTREAM_CACHE_DIR" "$Q3DGSTREAM_LOG_DIR"
 cd "$VIEWER"
 [[ -f camera_flame_steak.json ]] || { echo '[STOP] missing reference camera JSON' >&2; exit 1; }
 [[ -f renderer_cuda.py ]] || { echo '[STOP] missing renderer' >&2; exit 1; }
-# Preserve the working code only if no backups exist. Never overwrite earlier backups.
-[[ -f renderer_cuda.py.WORKING_BACKUP ]] || cp -a renderer_cuda.py renderer_cuda.py.WORKING_BACKUP
-[[ -f main.py.WORKING_BACKUP ]] || cp -a main.py main.py.WORKING_BACKUP
-# Local-only test certificate. Require it to exist to avoid surprising prompts.
 CERT="$Q3DGSTREAM_TLS_CERT"
 KEY="$Q3DGSTREAM_TLS_KEY"
-[[ -s "$CERT" && -s "$KEY" ]] || { echo '[STOP] Missing local QUIC cert/key, see README' >&2; exit 1; }
-echo '[RECEIVER] Native QUIC (NOT progressive sidecar), original FP32 NTCs and additions'
+[[ -s "$CERT" && -s "$KEY" ]] || { echo '[STOP] Missing local QUIC cert/key, see docs/CONFIGURATION.md' >&2; exit 1; }
+echo '[RECEIVER] FP32 NTCs and additions over QUIC'
 echo "[RECEIVER] Cache: $CACHE"
 # The exact bounds come from NTC_000000, sent before config.json.
 env -u STATE_SYNC_INTERVAL -u QNTC_PROGRESSIVE_QUIC -u QNTC_STATIC_CPU_PROBE \

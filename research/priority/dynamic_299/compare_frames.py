@@ -3,7 +3,6 @@
 import argparse
 from pathlib import Path
 
-# Load project-wide paths instead of machine-specific defaults.
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import q3dg_paths as paths
@@ -27,4 +26,3 @@ print(f'[FRAME {a.frame_b}] P0={np.flatnonzero(ty==0).tolist()} P1={np.flatnonze
 print('[SALIENCY] max absolute difference:',float(np.max(np.abs(sx-sy))))
 print('[TOP64] Shared original HashGrid block IDs:',len(set(map(int,hash_x[:64])) & set(map(int,hash_y[:64]))),'/64')
 print('[RETAINED] Same block IDs:',len(set(map(int,hash_x))&set(map(int,hash_y))), 'of',len(hash_x), 'and',len(hash_y))
-print('[NOTE] Different retained IDs and different saliency can both change block rank.')

@@ -112,6 +112,7 @@ def load_ply(path):
     return GaussianData(xyz, rots, scales, opacities, shs)
 
 if __name__ == "__main__":
-    gs = load_ply("C:\\Users\\MSI_NB\\Downloads\\viewers\\models\\train\\point_cloud\\iteration_7000\\point_cloud.ply")
-    a = gs.flat()
-    print(a.shape)
+    import argparse
+    parser = argparse.ArgumentParser(description="Inspect a Gaussian PLY file")
+    parser.add_argument("ply")
+    print(load_ply(parser.parse_args().ply).flat().shape)

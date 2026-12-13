@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Q3DGStream commands that work before installing the optional GPU stack.
+"""QS-3DGStream command line.
 
 Usage:
     python3 q3dgstream.py demo
@@ -52,7 +52,7 @@ def demo() -> None:
     packed=bytes([0x89] * 32)
     raw=HEADER.pack(b'QNP01', 114, 0, 1556, 1) + RECORD.pack(93, 0.25, packed)
     frame,stage,total,records=parse_qblk(raw)
-    print('Q3DGStream · QNP01 decoder demo')
+    print('QS-3DGStream · QNP01 decoder demo')
     print(f'  Frame: {frame}   Priority: P{stage}   Blocks: {len(records)} / {total}')
     print(f'  Block ID: {records[0][0]}   Scale: {records[0][1]}')
     print(f'  First packed byte: 0x{records[0][2][0]:02X} → q=(+1, 0) → w=(0.25, 0.0)')
@@ -61,18 +61,16 @@ def demo() -> None:
 
 
 def doctor() -> None:
-    print('Q3DGStream · environment check')
+    print('QS-3DGStream · environment check')
     print('  Python:',sys.version.split()[0])
-    for module in ('numpy','torch','tinycudann','aioquic','glfw','OpenGL'):
+    for module in ('numpy','torch','tinycudann','glfw','OpenGL'):
         try: ok=importlib.util.find_spec(module) is not None
         except (ImportError,ModuleNotFoundError,ValueError): ok=False
         print(f'  {module:12} {"available" if ok else "not installed"}')
     for label,path in [('Viewer',ROOT/'main.py'),('NTC renderer',ROOT/'renderer_cuda.py'),
                        ('Flame Steak scene',paths.SCENE_DIR/'init_3dgs.ply'),
-                       ('Local QUIC receiver',ROOT/'qntc_progressive_live.py')]:
+                       ('Quinn receiver',ROOT/'research/quic/priority_transport/live_client.py')]:
         print(f'  {label:20} {"OK" if path.is_file() else "not found"}: {path}')
-    if (ROOT/'main.py').exists():
-        print('  QUIC viewer hook:', 'available' if 'quic_listen' in (ROOT/'main.py').read_text(errors='replace') else 'not integrated in this checkout')
 
 
 def main() -> int:

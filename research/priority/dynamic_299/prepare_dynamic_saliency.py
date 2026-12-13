@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Build a compact, playback-time priority timeline from SAVED 3D SalFoM predictions.
-
-Read-only input. This is viewer visualization data, not a QUIC block scheduler.
-Uses exactly the 32 persistent partitions from the established NTC audit.
-"""
+"""Interpolate multiview SalFoM scores for the persistent Gaussian groups."""
 from __future__ import annotations
 import argparse
 import json
@@ -12,7 +8,6 @@ import re
 import sys
 from pathlib import Path
 
-# Load project-wide paths instead of machine-specific defaults.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import q3dg_paths as paths
 
@@ -117,7 +112,7 @@ def build(args):
     frames = sorted(frame_scores)
     report = dict(
         format='qntc_dynamic_saliency_timeline_v1',
-        description='Time-varying 3D SalFoM spatial importance; P0/P1 are rank proxies NOT camera agreement',
+        description='Rank spatial groups by interpolated SalFoM scores',
         scene_ply=str(ply), source_dir=str(source), points=n, tiles=args.tiles,
         frames=frames,
         scores=[frame_scores[k] for k in frames],

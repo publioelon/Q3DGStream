@@ -2,15 +2,14 @@
 set -euo pipefail
 Q3DGSTREAM_ROOT="${Q3DGSTREAM_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 source "$Q3DGSTREAM_ROOT/scripts/env.sh"
-VIEWER="$Q3DGSTREAM_ROOT"
+VIEWER="${QNTC_VIEWER:-$Q3DGSTREAM_ROOT}"
 CACHE="$Q3DGSTREAM_CACHE_DIR/qntc_dynamic_priority_cache"
 [[ ! -L "$CACHE" ]] || { echo '[STOP] Cache path is a symlink' >&2; exit 1; }
 [[ -s "$Q3DGSTREAM_TLS_CERT" && -s "$Q3DGSTREAM_TLS_KEY" ]] || {
-  echo '[STOP] Missing local QUIC certificate/key; see docs/GPU_VALIDATION.md' >&2; exit 1;
+  echo '[STOP] Missing local QUIC certificate/key; see docs/CONFIGURATION.md' >&2; exit 1;
 }
 [[ -f "$VIEWER/camera_flame_steak.json" ]] || { echo '[STOP] Missing fixed camera' >&2; exit 1; }
 [[ -f "$VIEWER/qntc_progressive_live.py" ]] || { echo '[STOP] Missing progressive receiver sidecar' >&2; exit 1; }
-# A new Q3DGStream checkout keeps backups under .local_backups/ during safe synchronization.
 mkdir -p "$Q3DGSTREAM_CACHE_DIR" "$Q3DGSTREAM_LOG_DIR"
 cd "$VIEWER"
 python - <<'PY'
@@ -24,7 +23,7 @@ if 'part_versions' not in q or 'decode_stages' not in q:
 print('[OK] Working renderer color fix and bounded progressive receiver detected')
 PY
 # Only the dedicated priority cache is cleared.
-echo '[RECEIVER] Dynamic priority QUIC pilot on UDP 5002; local-only'
+echo '[RECEIVER] Dynamic priority QUIC on UDP 5002; local-only'
 env -u STATE_SYNC_INTERVAL -u QNTC_STATIC_CPU_PROBE \
     LOCK_CAMERA=1 FIXED_CAMERA_JSON="$VIEWER/camera_flame_steak.json" \
     NTC_TRANSLATION_SCALE=1.0 NTC_ROTATION_MODE=current \

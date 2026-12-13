@@ -1,6 +1,6 @@
 # Data formats
 
-Q3DGStream uses the original 3DGStream scene files together with compressed NTC checkpoints and a binary format for transmitting prioritized weight blocks.
+QS-3DGStream uses the original 3DGStream scene files together with compressed NTC checkpoints and a binary format for transmitting prioritized weight blocks.
 
 | Extension | Contents |
 | --- | --- |
@@ -11,11 +11,11 @@ Q3DGStream uses the original 3DGStream scene files together with compressed NTC 
 | `.pt` | Gaussian states saved for offline evaluation |
 | `.json` | NTC configuration, bounds, timelines, and verification metadata |
 
-The project stores different kinds of `.pth` checkpoints. A compressed wire checkpoint is not interchangeable with a dense FP32 checkpoint: the loading code must handle its block indices, packed values, and scales.
+Compressed checkpoints store block indices, packed values and quantization scales.
 
 ## `.qblk` priority stages
 
-`.qblk` is the binary record format used in the current progressive QUIC experiments. The file starts with a **14-byte header**, encoded in network byte order:
+Each INT4 `.qblk` stage starts with a 14-byte header in network byte order.
 
 ```python
 struct.Struct("!5sIBHH")
@@ -44,7 +44,5 @@ A complete keep05 model contains 1,556 records of 64 weights. Consequently, the 
 ## Reconstructing an NTC
 
 A decoder must restore each weight block to its original offset in the network parameter array. Blocks that have not yet arrived are zero until their records are received. The same block index must not appear more than once across stages of a frame.
-
-Priority stages are **not Gaussian geometry tiles**. A HashGrid parameter block can affect many Gaussians, which is why the ordering process measures the spatial influence of the neural parameters.
 
 Use `python3 q3dgstream.py inspect-stage PATH` to check the header and individual records of a generated file. See [Architecture](ARCHITECTURE.md) for how these weights are used during playback.

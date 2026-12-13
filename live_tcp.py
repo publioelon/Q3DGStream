@@ -1003,8 +1003,7 @@ class LiveTCPState:
             sparse_max_play = -1
 
         if self._any_add_seen:
-            # If additions are used, be conservative. Most of your stable QNTC scenes
-            # have no additions, so this branch is normally inactive.
+            # Limit playback to updates with matching additions.
             max_add = max(self.add_paths.keys(), default=-1)
             if max_add >= 0:
                 self.max_play = min(sparse_max_play, max_add)

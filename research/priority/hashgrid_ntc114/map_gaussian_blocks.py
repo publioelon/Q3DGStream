@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only per-Gaussian structural HashGrid access map for sparse NTC 114.
-
-Output is potential parameter ACCESS, not numerical displacement contribution.
-The GPU probe validates the CPU indexer against the installed tiny-cuda-nn.
-Original scene, NTCs, viewer, QUIC and wire checkpoints are never changed.
-"""
+"""Map HashGrid accesses at the initial Gaussian positions and verify them against tiny-cuda-nn."""
 from __future__ import annotations
 import argparse
 import csv
@@ -13,7 +8,6 @@ import math
 import sys
 from pathlib import Path
 
-# Load project-wide paths instead of machine-specific defaults.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import q3dg_paths as paths
 import numpy as np
@@ -270,7 +264,7 @@ def main():
         'mean_gaussians_per_retained_hash_block': float(counts.mean()),
         'median_gaussians_per_retained_hash_block': float(np.median(counts)),
         'most_accessed_blocks': [{'block_id': int(retained_hash[i]), 'gaussians': int(counts[i])} for i in order[:20]],
-        'interpretation': 'Potential exact HashGrid lookup dependency at INITIAL Gaussian positions, crosschecked against installed tiny-cuda-nn. NOT movement delta or ablation sensitivity. Retained MLP blocks are global potential connections.',
+        'interpretation': 'HashGrid dependencies at initial Gaussian positions, checked against tiny-cuda-nn. MLP blocks have global support.',
         'animated_positions': False, 'not_included': 'Gaussian additions not among persistent init Gaussian IDs'
     }
     (out_dir / f'ntc_{args.ntc:03d}_report.json').write_text(json.dumps(report, indent=2) + '\n')

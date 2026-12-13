@@ -13,7 +13,7 @@ sudo apt install -y git build-essential cmake ninja-build pkg-config \
 nvidia-smi
 ```
 
-## Install Q3DGStream
+## Install QS-3DGStream
 
 ```bash
 git clone https://github.com/publioelon/Q3DGStream.git
@@ -36,7 +36,7 @@ TCNN_CUDA_ARCHITECTURES=86 TORCH_CUDA_ARCH_LIST=8.6 \
 
 The installer currently uses a CUDA 12.6 PyTorch build. Driver, toolkit, and compiler versions must be compatible with the extensions.
 
-If you have an existing CUDA environment, **reuse it** instead of reinstalling:
+For an existing CUDA environment, activate it and check the dependencies.
 
 ```bash
 source /path/to/virtualenv/bin/activate
@@ -58,7 +58,7 @@ For data stored on another disk, set `Q3DGSTREAM_SCENE_DIR` and the related vari
 
 ## Run the viewer
 
-The original TCP viewer and sender are documented in [Quickstart](QUICKSTART.md). Both commands run locally and use the Flame Steak scene.
+Run the [TCP viewer](../README.md#local-viewer) or [QUIC client](QUIC.md) from the repository root.
 
 For hybrid NVIDIA laptops using integrated graphics for OpenGL, set PRIME offloading when launching the viewer:
 
@@ -70,5 +70,3 @@ __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
 ```
 
 You can inspect the OpenGL device with `glxinfo -B`.
-
-Progressive INT4 and QUIC playback use additional receiver modules and prepared NTC stages. Follow [GPU validation](GPU_VALIDATION.md) after the baseline runs.

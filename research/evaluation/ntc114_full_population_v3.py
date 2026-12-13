@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """NTC114: full-population raw NTC output comparison by spatial tier and QUIC stage.
 
-Safeguards: never writes to source scene, NTC, stage files, viewer or receiver.
-GPU work is inference only; temporarily zeroes ONE block in a local model and restores it.
-Reference is the COMPLETE sparse INT4 keep05 checkpoint (all four .qblk stages),
-NOT the original FP32 NTC or rendered motion. Uses animated pre-NTC114 positions.
-"""
+Use the complete INT4 keep05 model and the Gaussian positions before NTC 114."""
 from __future__ import annotations
 import argparse
 import csv
@@ -18,7 +14,6 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-# Resolve external datasets from one shared configuration.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import q3dg_paths as paths
 
@@ -37,7 +32,7 @@ WEIGHTS = [12.0, 4.0, 1.0, 0.2]  # exploratory spatial-saliency weights
 
 
 def balanced_tiles(xyz: np.ndarray, n: int = 32) -> list[np.ndarray]:
-    """Exact partition rule in the user's original rank_ntc_frames.py."""
+    """Partition the scene as in rank_ntc_frames.py."""
     tiles = [np.arange(len(xyz), dtype=np.int64)]
     while len(tiles) < n:
         _, i = max((len(ids), i) for i, ids in enumerate(tiles) if len(ids) > 1)
@@ -147,7 +142,7 @@ def gather_points(x_all, gids):
 def stage_rows(model, stage_groups: list[list[int]], weights: dict[int,np.ndarray],
                x_all, stage_gids: list[np.ndarray], full_y_stage: list[np.ndarray],
                batch: int, method: str):
-    """Actual multi-block partial network, not a sum of independent ablations."""
+    """Evaluate a subset of blocks jointly."""
     import torch
     current = np.zeros((TOTAL, 64), dtype=np.float32)
     rows = []
@@ -196,7 +191,7 @@ def main():
     pa.add_argument('--per-block-per-color', type=int, default=64,
                     help='For individual ablation, sampled Gaussians in each touched color.')
     pa.add_argument('--max-blocks', type=int, default=48,
-                    help='0 means ALL 1,547 retained HashGrid + 9 MLP blocks; default safe pilot 48.')
+                    help='Use 0 to process all retained blocks.')
     pa.add_argument('--batch', type=int, default=4096)
     pa.add_argument('--numeric-threshold', type=float, default=1e-6,
                     help='Raw-output RMS threshold used only to label measurable effects.')
@@ -221,7 +216,7 @@ def main():
     except Exception as e:
         raise RuntimeError('tinycudann must be installed in qntcstream') from e
     if not torch.cuda.is_available():
-        raise RuntimeError('CUDA is required; run on the qntcstream laptop')
+        raise RuntimeError('CUDA is required')
     for src in (a.scene/'init_3dgs.ply', a.scene/'NTCs/config.json',
                 a.state, a.mapping, a.order):
         if not src.is_file():
@@ -372,16 +367,13 @@ def main():
         'in_bounds_evaluated_gaussians':len(measured_inside),
         'color_population':dict(zip(P,color_population)),
         'animated_xyz_sha256':sha,
-        'raw_outputs':'translation channels 0:3 and rotation channels 3:7; rotation is NOT an angular error',
-        'notes':'All in-bounds persistent Gaussians, no added Gaussians, no rendered images. '
-                'Reference is full sparse INT4 NTC, not original FP32 NTC. '
-                'No source files or QUIC stages modified.',
+        'raw_outputs':'translation channels 0:3 and raw rotation channels 3:7',
+        'notes':'In-bounds persistent Gaussians with the full sparse INT4 NTC as reference.',
         'compared_reranking':bool(a.compare_reranked)
     }
     meta=a.output/'full_population_report.json'
     meta.write_text(json.dumps(report,indent=2)+'\n')
     print('[SAVED]',meta,flush=True)
-    print('[SAFE] Offline evaluation only; no source or QUIC stages changed.',flush=True)
 
 if __name__=='__main__':
     main()

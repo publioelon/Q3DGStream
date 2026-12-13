@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """299-frame progressive NTC block evaluation. Run in qntcstream CUDA environment.
-Read-only inputs; compares complete INT4 NTC with partial saliency/random blocks.
+Compare saliency and random block orders against the complete INT4 NTC.
 """
 import argparse,csv,json,struct,sys,time
 from pathlib import Path
 
-# Resolve external datasets from one shared configuration.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import q3dg_paths as paths
 import numpy as np

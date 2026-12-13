@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """NTC114: numerical motion sensitivity by spatial tier and cumulative QUIC priority.
 
-Safeguards: never writes to source scene, NTC, stage files, viewer or receiver.
-GPU work is inference only; temporarily zeroes ONE block in a local model and restores it.
-Reference is the COMPLETE sparse INT4 keep05 checkpoint (all four .qblk stages),
-NOT the original FP32 NTC or rendered motion. Uses animated pre-NTC114 positions.
-"""
+Use the complete INT4 keep05 model and the Gaussian positions before NTC 114."""
 from __future__ import annotations
 import argparse
 import csv
@@ -18,7 +14,6 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-# Resolve external datasets from one shared configuration.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import q3dg_paths as paths
 
@@ -37,7 +32,7 @@ WEIGHTS = [12.0, 4.0, 1.0, 0.2]  # exploratory spatial-saliency weights
 
 
 def balanced_tiles(xyz: np.ndarray, n: int = 32) -> list[np.ndarray]:
-    """Exact partition rule in the user's original rank_ntc_frames.py."""
+    """Partition the scene as in rank_ntc_frames.py."""
     tiles = [np.arange(len(xyz), dtype=np.int64)]
     while len(tiles) < n:
         _, i = max((len(ids), i) for i, ids in enumerate(tiles) if len(ids) > 1)
@@ -147,7 +142,7 @@ def gather_points(x_all, gids):
 def stage_rows(model, stage_groups: list[list[int]], weights: dict[int,np.ndarray],
                x_all, stage_gids: list[np.ndarray], full_y_stage: list[np.ndarray],
                batch: int, method: str):
-    """Actual multi-block partial network, not a sum of independent ablations."""
+    """Evaluate a subset of blocks jointly."""
     import torch
     current = np.zeros((TOTAL, 64), dtype=np.float32)
     rows = []
@@ -196,7 +191,7 @@ def main():
     pa.add_argument('--per-block-per-color', type=int, default=64,
                     help='For individual ablation, sampled Gaussians in each touched color.')
     pa.add_argument('--max-blocks', type=int, default=48,
-                    help='0 means ALL 1,547 retained HashGrid + 9 MLP blocks; default safe pilot 48.')
+                    help='Use 0 to process all retained blocks.')
     pa.add_argument('--batch', type=int, default=4096)
     pa.add_argument('--numeric-threshold', type=float, default=1e-6,
                     help='Raw-output RMS threshold used only to label measurable effects.')
@@ -220,7 +215,7 @@ def main():
     except Exception as e:
         raise RuntimeError('tinycudann must be installed in qntcstream') from e
     if not torch.cuda.is_available():
-        raise RuntimeError('CUDA is required; run on the qntcstream laptop')
+        raise RuntimeError('CUDA is required')
     for src in (a.scene/'init_3dgs.ply', a.scene/'NTCs/config.json',
                 a.state, a.mapping, a.order):
         if not src.is_file():
@@ -454,14 +449,14 @@ def main():
                 matches.append(len(found))
             print(f'{P[tier]} {COLORS[tier]:6s}: '+str(matches),flush=True)
     else:
-        print('[PILOT] Tested subset only. No full-frame active-block count claimed.',flush=True)
+        print(f'Blocks evaluated: {len(to_ablate)}',flush=True)
     if a.compare_reranked:
         if not full_scan:
             raise RuntimeError('--compare-reranked requires --max-blocks 0')
         # Demonstration ordering: coverage-adjusted GLOBAL color-wide impact,
         # normalized separately by reference translation and rotation RMS.
         # These estimates come from sampled, block-specific affected Gaussian
-        # subsets, so they are exploratory, NOT exact contribution/optimal order.
+        # subsets to estimate the effect of each block.
         # The final result is TESTED by running actual cumulative partial networks.
         motion_score = {b:sum(WEIGHTS[t]*(
                   by_b[b][P[t]]['translation_colorwide_rel_rms_delta_est'] +
@@ -486,7 +481,7 @@ def main():
                  'red_rotation_colorwide_delta_est':by_b[bid]['P0']['rotation_colorwide_rms_delta_est'],
                  'weighted_motion_score_est':motion_score[bid]} for bid in full_ids]
         write_csv(a.output/'motion_rerank_original_block_ids.csv', detail)
-        print('[RERANK] Offline simulation only. NO .qblk files sent or changed.',flush=True)
+        print('[RERANK] Offline ranking complete.',flush=True)
 
     report={'ntc':114,'stage_blocks':[len(s) for s in stages],
        'reference':'decoded all four QUIC .qblk files from sparse INT4 keep05 PQAT',
@@ -505,15 +500,10 @@ def main():
        'max_sampled_per_block_color':a.per_block_per_color,
        'threshold_for_measurable_raw_effect':eps,
        'experimental_rerank':bool(a.compare_reranked),
-       'limitations':'Only persistent Gaussians; no newly added splats or image rendering. '+
-                     'Single-block effects are non-additive. Stagewise tests evaluate real partial networks. '+
-                     'Color-wide per-block effect uses finite random samples of affected Gaussians; '+
-                     'sampled estimates are not exact. Rotation raw outputs are not rotation angles. '+
-                     'The experimental priority scoring is not proven optimal for rendered QoE.'}
+       'limitations':'Sampled persistent Gaussians, raw rotation outputs and non-additive block effects.'}
     meta=a.output/f'ntc114_motion_experiment_{label}.json'
     meta.write_text(json.dumps(report,indent=2)+'\n')
     print('[SAVED]',meta,flush=True)
-    print('[SAFE] No source checkpoint, QUIC stage, scene or viewer files modified.',flush=True)
 
 if __name__=='__main__':
     main()

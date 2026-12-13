@@ -1,14 +1,7 @@
 #!/usr/bin/env python3
-"""FP32 reference sender for the Q3DGStream QUIC receiver.
+"""Send FP32 NTCs and matching Gaussian additions over QUIC.
 
-Transfers ORIGINAL FP32 NTC checkpoint files and matching per-frame Gaussian
-additions unchanged. No quantization, priority blocks, or receiver patches.
-
-To guarantee first network NTC bounds are read from the original checkpoint,
-NTC_000000.pth is transferred before config.json (which creates the network).
-The default full prebuffer holds back config until every requested frame has
-been committed, yielding a deterministic file-over-QUIC reference test.
-"""
+Send the first checkpoint before config.json to initialize the NTC bounds."""
 from __future__ import annotations
 
 import argparse
@@ -18,7 +11,6 @@ import os
 import ssl
 from pathlib import Path
 
-# Shared locations keep experiments independent of the author's machine.
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import q3dg_paths as paths
@@ -95,9 +87,9 @@ async def transmit(args, order, total_bytes):
     from quic_transport import ALPN, send_file
 
     if args.host not in {'127.0.0.1', 'localhost', '::1'}:
-        raise ValueError('This reference pilot permits local loopback only')
+        raise ValueError('Reference sender requires loopback')
     config = QuicConfiguration(is_client=True, alpn_protocols=ALPN)
-    config.verify_mode = ssl.CERT_NONE  # local loopback pilot only
+    config.verify_mode = ssl.CERT_NONE  # loopback only
     config.server_name = 'localhost'
     committed = 0
     async with connect(args.host, args.port, configuration=config) as conn:

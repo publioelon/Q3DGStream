@@ -1,6 +1,6 @@
 """Exact sparse-INT4 40-byte record transport; no quantization or visual recoloring.
 
-Pilot protocol: 14-byte header !5sIBHH, followed by 40-byte records
+QNP01: 14-byte header !5sIBHH, followed by 40-byte records
   !If (original parameter block ID, float32 scale), then 32 packed bytes.
 Each stage is one reliable application-prioritized QUIC file stream.
 """

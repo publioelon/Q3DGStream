@@ -1,57 +1,35 @@
-# Progressive NTC transmission over QUIC
+# QUIC playback
 
-The QUIC code lives under [`research/quic/`](../research/quic/). It includes the original FP32 transmission experiment, staged INT4 delivery, and an adapter that sends saliency-ranked blocks for the 299-update Flame Steak sequence.
+[Source](../research/quic/priority_transport/) · [Model and trace archive](https://drive.google.com/file/d/1kEgg-dlO702v1pIdvsoiXs4TcehoujDD/view)
 
-The experimental sender transmits Gaussian additions and four `.qblk` files per NTC, in the order P0, P1, P2, P3. Each stage carries network parameter blocks. Their priority is chosen before sending, and QUIC is used as the reliable transport.
+Install the [CUDA environment](linux.md), Rust with Cargo, and `iproute2`. Network emulation uses Linux user, mount and network namespaces. Run the following commands from the repository root with the Python environment active.
 
-## Implementations
+## Prepare the scene
 
-| Directory | Experiment |
+Extract the archive and point `RESOURCES` to the directory containing `SHA256.json`, `inputs/`, `experiments/` and `results/`.
+
+```bash
+RESOURCES=/path/to/QS_3DGStream_Reproducibility
+python3 research/quic/priority_transport/adaptive.py prepare \
+  --resources "$RESOURCES" --out data/paired
+```
+
+## Stream the sequence
+
+```bash
+python3 research/quic/priority_transport/adaptive.py run \
+  --assets data/paired --out data/outputs/adaptive \
+  --selector deadline --precision adaptive --priority tiered \
+  --submission amirali_strict
+```
+
+Use a new output directory for each run. The default network profile is `campus`. Select `--profile loss` for 20 ms delay and 2% random packet loss.
+
+| Option | Values |
 | --- | --- |
-| [`fp32_reference/`](../research/quic/fp32_reference/) | FP32 QUIC sender and reference cache checks |
-| [`progressive_pilot_v1/`](../research/quic/progressive_pilot_v1/) | Initial receiver and progressive stage sender |
-| [`progressive_299_v2/`](../research/quic/progressive_299_v2/) | Bounded CPU decoding and per-NTC stage updates |
-| [`dynamic_priority_adapter/`](../research/quic/dynamic_priority_adapter/) | Per-frame saliency-ranked stages and Gaussian additions |
+| `--selector` | `deadline`, `buffer`, `fixed` |
+| `--precision` | `adaptive`, `int2`, `int4` |
+| `--priority` | `tiered`, `equal` |
+| `--submission` | `amirali_strict`, `p0_first`, `concurrent` |
 
-The sender and evaluation code are available in Git. The most recent CUDA viewer and receiver modifications are still being integrated from the working local installation. The source checks alone do not establish that a fresh clone can render progressive QUIC updates.
-
-The [GPU validation guide](GPU_VALIDATION.md) covers a read-only source preview, safe integration into a separate checkout, CUDA inference tests, and live receiver tests.
-
-The live viewer does not yet use the [NTC prefetch code](../research/quic/async_preparation/README.md) from the Quinn tests.
-
-## Receiver behavior
-
-A `.qblk` file contains quantized NTC weights, **not rendered geometry**. On reception, the client reconstructs the available parameter blocks and evaluates the NTC to obtain a candidate Gaussian update.
-
-Successive priority stages may refine the result for the same animation step. Each revision must be computed from the **same pre-step Gaussian state**. Applying the P1 displacement to a position that already received P0 would accumulate motion incorrectly.
-
-The frame index also matters: the dynamic NTC representation is recurrent, so the state for frame *t* depends on the preceding update. Falling behind in animation time and receiving only part of the current NTC are two separate situations.
-
-## Local 30-update experiment
-
-After the receiver has been integrated and the preflight checks pass, start the viewer and sender in separate terminals:
-
-**Receiver**
-
-```bash
-cd research/quic/dynamic_priority_adapter
-bash run_receiver.sh
-```
-
-**Sender**
-
-```bash
-cd research/quic/dynamic_priority_adapter
-bash preflight.sh
-QNTC_STAGE_DELAY=0 bash run_sender.sh
-```
-
-The default sender range covers updates 0 through 29, with four priority stages and one additions file per update. To transmit all 299 updates, restart the receiver and use `QNTC_END=298` on the sender.
-
-The `QNTC_STAGE_DELAY` setting introduces a pause after each stage for inspecting partial reconstruction. A nonzero value intentionally lowers the rate of complete NTC updates.
-
-## Scope of the prototype
-
-The measured local QUIC experiment confirms delivery of 30 updates, 120 priority stages, and 30 additions files. It uses **application-level stage ordering**, not QUIC's internal stream-priority mechanism. Claims about adaptive bandwidth control, end-to-end 30-update-per-second playback, or saliency-weighted rendered QoE require the corresponding network and GPU measurements.
-
-See [Experiments](EXPERIMENTS.md) for reconstruction evaluation.
+[Adaptive playback](../research/quic/priority_transport/adaptive.py) prepares the session. [Quinn](../research/quic/priority_transport/src/main.rs) transmits the selected stages. The [receiver](../research/quic/priority_transport/live_client.py) applies the updates in order and records playback events.

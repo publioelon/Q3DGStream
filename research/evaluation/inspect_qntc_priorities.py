@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
-"""Read-only audit of QNTC INT4 .qblk priority groups and optional spatial dependencies.
-
-Requires only Python stdlib for QUIC-stage report; NumPy and the user's util_gau
-viewer module are needed only for optional Gaussian spatial overlap analysis.
-"""
+"""Inspect INT4 priority stages and spatial dependencies."""
 import argparse
 import csv
 from collections import Counter, defaultdict
 from pathlib import Path
 
-# Resolve external datasets from one shared configuration.
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import q3dg_paths as paths
@@ -190,7 +185,6 @@ def main():
         writer.writeheader();writer.writerows(summary)
     print('[SAVED]',raw_file)
     print('[SAVED]',counts_file)
-    print('[READ-ONLY] No source checkpoint or receiver files changed')
 
 
 if __name__ == '__main__':

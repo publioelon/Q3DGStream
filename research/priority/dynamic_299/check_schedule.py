@@ -3,7 +3,6 @@
 import argparse
 from pathlib import Path
 
-# Load project-wide paths instead of machine-specific defaults.
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import q3dg_paths as paths
@@ -44,6 +43,6 @@ def main():
             assert [r[0] for r in decoded]==ids.tolist(), 'Stage order differs from schedule'
             assert all(record==source_by_id[record[0]] for record in decoded), 'Stage record bytes differ from source'
         print(f'[PASS] NTC {frame:03d}: {len(ids)} records, exact source IDs'+(' and bytes' if a.stages else ''),flush=True)
-    print('[SUCCESS] All checked schedules intact; no source files changed')
+    print('[SUCCESS] Stage verification passed')
 
 if __name__=='__main__':main()

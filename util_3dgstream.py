@@ -405,7 +405,7 @@ def load_NTCs(FVV_path: str, gau_cuda: GaussianDataCUDA, total_frames: Optional[
             "Could not find NTC config.\n\n"
             "The viewer needs the tinycudann configs (encoding + network), usually at:\n"
             f"  {os.path.join(fvv_path, 'NTCs', 'config.json')}\n\n"
-            "But that file is missing, and your NTC_*.pth files do not appear to embed it.\n"
+            "Configuration missing from both the scene directory and NTC checkpoints.\n"
             "Fix: export/copy the config JSON that was used in training into that location."
         )
 

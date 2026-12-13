@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Q3DGStream CUDA and sparse-NTC smoke test. Never modifies the working viewer."""
+"""QS-3DGStream CUDA inference and INT4 stage checks."""
 from __future__ import annotations
 
 import argparse
@@ -93,15 +93,10 @@ def cuda_ntc_test() -> str:
             f"positions, {duration_ms:.2f} ms forward, peak {peak:.1f} MiB CUDA")
 
 def viewer_hooks(viewer: Path) -> str:
-    files = [viewer / p for p in ("main.py", "renderer_cuda.py",
-                                  "qntc_progressive_live.py", "quic_transport.py")]
-    missing = [str(p) for p in files if not p.is_file()]
-    if missing:
-        raise RuntimeError("Missing local QUIC receiver files: " + ", ".join(missing))
-    src = (viewer / "main.py").read_text(errors="replace")
-    if "--quic_listen" not in src and "quic_listen" not in src:
-        raise RuntimeError("The local main.py lacks --quic_listen support")
-    return "receiver, CUDA renderer, progressive sidecar, QUIC transport present"
+    for name in ("live_client.py", "viewer/renderer_cuda.py", "src/main.rs", "adaptive.py"):
+        if not (viewer / name).is_file():
+            raise FileNotFoundError(viewer / name)
+    return "Quinn and CUDA sources present"
 
 def run_subprocess(name: str, command: list[str], cwd: Path) -> str:
     print(f"\n[RUN] {name}: {' '.join(command)}", flush=True)
@@ -112,14 +107,13 @@ def run_subprocess(name: str, command: list[str], cwd: Path) -> str:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--viewer", type=Path, default=paths.ROOT,
-                   help="Locally patched working viewer (not the public baseline checkout)")
+    p.add_argument("--viewer", type=Path, default=paths.ROOT / "research/quic/priority_transport",
+                   help="Quinn source directory")
     p.add_argument("--project", type=Path, default=Path(__file__).resolve().parents[1],
                    help="Git checkout containing research/evaluation")
     p.add_argument("--verify-all", action="store_true", help="Verify 299 stages against wire checkpoints")
-    p.add_argument("--evaluate-three", action="store_true", help="Evaluate frames 113 through 115 on CUDA")
-    p.add_argument("--check-quic", action="store_true", help="Require local QUIC receiver hooks")
-    p.add_argument("--all", action="store_true", help="Enable all three additional checks")
+    p.add_argument("--check-quic", action="store_true", help="Check Quinn sources")
+    p.add_argument("--all", action="store_true", help="Run all checks")
     a = p.parse_args()
     failures = 0
     passed = 0
@@ -134,9 +128,9 @@ def main() -> int:
             failures += 1
             print(f"[FAIL] {label}: {type(error).__name__}: {error}", flush=True)
 
-    print("Q3DGStream | GPU validation | no scene or viewer modifications", flush=True)
+    print("QS-3DGStream | GPU validation", flush=True)
     run("GPU NTC forward", cuda_ntc_test)
-    run("Real priority stages", stage_check)
+    run("INT4 priority stages", stage_check)
     if a.check_quic or a.all:
         run("Local QUIC receiver", lambda: viewer_hooks(a.viewer))
     script = a.project / "research/evaluation/qntc_299_priority_eval.py"
@@ -145,15 +139,7 @@ def main() -> int:
             lambda: run_subprocess("wire parity",
                 [sys.executable, str(script), "--verify-only",
                  "--out", str(paths.OUTPUT_DIR / "gpu_validation")], a.project))
-    if a.evaluate_three or a.all:
-        run("Three-frame CUDA saliency/random evaluation",
-            lambda: run_subprocess("evaluation",
-                [sys.executable, str(script), "--start", "113", "--end", "115",
-                 "--seeds", "5", "--batch", "8192",
-                 "--out", str(paths.OUTPUT_DIR / "gpu_validation")], a.project))
     print(f"\nRESULT: {passed} PASS, {failures} FAIL", flush=True)
-    if failures == 0 and (a.all or (a.verify_all and a.evaluate_three and a.check_quic)):
-        print("Offline GPU and local receiver checks passed. Live QUIC rendering still requires visual verification.", flush=True)
     return 1 if failures else 0
 
 if __name__ == "__main__":

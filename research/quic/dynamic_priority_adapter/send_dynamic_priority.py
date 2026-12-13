@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone dynamic-299 QUIC sender. Uses prevalidated .qblk stages and real Gaussian additions.
-
-Does not modify the existing viewer, renderer, sender, QUIC receiver, or scene data.
-Only for local 127.0.0.1 demonstration; application-ordered file delivery is not
-QUIC transport-level stream prioritization.
-"""
+"""Send Gaussian additions and ordered INT4 stages over loopback QUIC."""
 from __future__ import annotations
 import argparse
 import asyncio
@@ -13,7 +8,6 @@ import json
 import os
 from pathlib import Path
 
-# Shared locations keep experiments independent of the author's machine.
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import q3dg_paths as paths
@@ -69,7 +63,7 @@ def collect(args):
         if not p.is_file():
             raise FileNotFoundError(p)
     if sha256(init) != sha256(orig_init):
-        raise RuntimeError('compressed and original initial Gaussians are NOT byte identical; refusing to mix additions')
+        raise RuntimeError('Initial Gaussian scene checksums differ')
     cfg = json.loads(config.read_text())
     if 'encoding' not in cfg or 'network' not in cfg:
         raise RuntimeError('invalid NTC configuration')
@@ -161,7 +155,7 @@ def main():
     p.add_argument('--stages', type=Path, default=STAGES)
     p.add_argument('--cache', type=Path, default=CACHE)
     p.add_argument('--start', type=int, default=0)
-    p.add_argument('--end', type=int, default=29)
+    p.add_argument('--end', type=int, default=298)
     p.add_argument('--port', type=int, default=5002)
     p.add_argument('--stage-delay', type=float, default=0.0)
     p.add_argument('--warmup-delay', type=float, default=2.0)

@@ -16,6 +16,7 @@ import numpy as np
 import OpenGL.GL as gl
 from imgui.integrations.glfw import GlfwRenderer
 
+import q3dg_paths
 import util
 import util_3dgstream
 import util_gau
@@ -158,7 +159,7 @@ def maybe_print_camera_info(camera):
 
     Optional:
       set CAMERA_PRINT_INTERVAL=1.0
-      set CAMERA_JSON_OUT=C:\\Users\\Publi\\3DGStream\\viewer_fvv\\current_camera_live.json
+      set CAMERA_JSON_OUT=current_camera_live.json
     """
     global _CAMERA_LAST_PRINT_TIME
 
@@ -199,7 +200,7 @@ def apply_fixed_camera_from_env(camera):
 
     Environment variables:
       LOCK_CAMERA=1
-      FIXED_CAMERA_JSON=C:\\path\\camera.json
+      FIXED_CAMERA_JSON=camera.json
 
     JSON fields accepted:
       position, target, up, yaw, pitch, target_dist, fovy, fov_deg, znear, zfar
@@ -1185,7 +1186,7 @@ def main():
                 if imgui.button(label="load ply"):
                     file_path = filedialog.askopenfilename(
                         title="load ply",
-                        initialdir="C:\\Users",
+                        initialdir=os.path.expanduser("~"),
                         filetypes=[("ply file", ".ply")],
                     )
                     if file_path:
@@ -1201,7 +1202,7 @@ def main():
                 if imgui.button(label="save ply"):
                     file_path = filedialog.asksaveasfilename(
                         title="save ply",
-                        initialdir="C:\\Users\\",
+                        initialdir=os.path.expanduser("~"),
                         defaultextension=".ply",
                         filetypes=[("ply file", ".ply")],
                     )
@@ -1213,7 +1214,7 @@ def main():
 
                 imgui.same_line()
                 if imgui.button(label="load FVV"):
-                    dirp = filedialog.askdirectory(title="load FVV", initialdir="C:\\Users")
+                    dirp = filedialog.askdirectory(title="load FVV", initialdir=os.path.expanduser("~"))
                     if dirp:
                         try:
                             g_FVV_path = dirp
@@ -1379,7 +1380,7 @@ if __name__ == "__main__":
     parser.add_argument("--video_fps", type=float, default=30.0)
     parser.add_argument("--tcp_listen", type=int, default=None)
     parser.add_argument("--tcp_bind", default="127.0.0.1")
-    parser.add_argument("--tcp_cache", default=r"C:\tmp\gs_stream_cache\live_session")
+    parser.add_argument("--tcp_cache", default=str(q3dg_paths.CACHE_DIR / "tcp"))
     parser.add_argument("--tcp_clear_cache", action="store_true")
     parser.add_argument("--frames", type=int, default=0)
     parser.add_argument("--autoplay", action="store_true")
