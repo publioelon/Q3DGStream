@@ -66,4 +66,4 @@ The experiment prioritizes weights within the **compressed INT4 keep05 model**. 
 
 The additions files must be present before the viewer advances to the corresponding frame. Missing additions, incorrect colors, or stale partially applied transforms are receiver-side problems to investigate in the logs. The sender's byte integrity and delivery order do not by themselves establish rendered quality or a real-time 30-update-per-second rate.
 
-See [QUIC](../../../docs/QUIC.md) and [Results](../../../docs/RESULTS.md) for the measured scope of the experiment.
+See [QUIC](../../../docs/QUIC.md) for the measured scope of the experiment.

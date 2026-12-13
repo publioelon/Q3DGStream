@@ -1,6 +1,6 @@
-# QS-3DGStream: Saliency-Driven Adaptive Streaming of Dynamic 3D Gaussian Splatting over QUIC
+# QS-3DGStream: QUIC-Based Saliency-Aware Prioritization for Dynamic 3DGS Streaming under Playback Deadlines
 
-[Video](https://raw.githubusercontent.com/publioelon/Q3DGStream/main/visuals/Flame-Steak-all-v2.mp4) | [Method](docs/ARCHITECTURE.md) | [Quickstart](docs/QUICKSTART.md) | [Documentation](docs/README.md) | [Experiments](docs/EXPERIMENTS.md) | [Results](docs/RESULTS.md)
+[Video](https://raw.githubusercontent.com/publioelon/Q3DGStream/main/visuals/Flame-Steak-all-v2.mp4) | [Method](docs/ARCHITECTURE.md) | [Quickstart](docs/QUICKSTART.md) | [Documentation](docs/README.md) | [Experiments](docs/EXPERIMENTS.md)
 
 QS-3DGStream streams a dynamic 3D scene by sending small neural networks that update the motion of the Gaussians at the receiver. When a playback deadline is close, the sender prioritizes the weights that most affect visually salient regions.
 
@@ -103,7 +103,6 @@ The [experiment guide](docs/EXPERIMENTS.md) covers priority generation, verifica
 
 - [Stage verification](research/results/wire_stage_verification.json) covers all 299 updates.
 - [Sample reconstruction measurements](research/results/metrics_113_115.csv) cover updates 113–115.
-- [Results](docs/RESULTS.md) report reconstruction error relative to the complete compressed NTC, local QUIC delivery and GPU preparation times.
 
 See the [source layout](docs/PROJECT_STRUCTURE.md) and [contributing guide](CONTRIBUTING.md) for the code organization and test procedure.
 

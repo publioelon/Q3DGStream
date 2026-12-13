@@ -86,4 +86,4 @@ QNTC_END=298 QNTC_STAGE_DELAY=0 bash run_sender.sh
 
 The log files are written under `"$Q3DGSTREAM_LOG_DIR"` as `dynamic_priority_receiver.log` and `dynamic_priority_sender.log`. Record committed NTC updates per second separately from display FPS.
 
-See [QUIC](QUIC.md) for the transmission protocol and [Results](RESULTS.md) for the current evaluation scope.
+See [QUIC](QUIC.md) for the transmission protocol.

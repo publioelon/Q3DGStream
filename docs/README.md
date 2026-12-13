@@ -18,4 +18,3 @@
 
 - [GPU validation](GPU_VALIDATION.md) — the additional receiver files and CUDA checks.
 - [Experiments](EXPERIMENTS.md) — stage generation, integrity checks and progressive reconstruction.
-- [Results](RESULTS.md) — reference models and measurement protocols.

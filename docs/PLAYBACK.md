@@ -22,4 +22,4 @@ The original V³ runs used the QP 43 preset. For this illustration, we encoded t
 
 The modified stream was rendered offline. We mapped the available frames to the original presentation timestamps to illustrate the observed pauses. The clip therefore cannot measure how the modified encoding would perform over the network. The [original V³ recording](https://github.com/publioelon/Q3DGStream/blob/0503bea141a80a6570e3d80091a6ecb90dfa2266/visuals/V3-playback-comparison.mp4) shows the unmodified footage.
 
-The demonstration used an experimental viewer build. For the experiments available in this checkout, see [Reproducing the experiments](EXPERIMENTS.md) and [Results](RESULTS.md).
+The demonstration used an experimental viewer build. For the experiments available in this checkout, see [Reproducing the experiments](EXPERIMENTS.md).

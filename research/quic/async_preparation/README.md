@@ -18,6 +18,3 @@ From the repository root, run:
 ```bash
 python3 -m unittest discover -s tests -p test_async_preparation.py -v
 ```
-
-See [receiver measurements](../../../docs/RESULTS.md#asynchronous-ntc-preparation)
-for the November 20 comparison.

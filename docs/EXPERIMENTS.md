@@ -63,5 +63,3 @@ For rotation analysis, use [`research/evaluation/qntc_299_priority_eval_rotation
 ## Saved results
 
 [`research/results/wire_stage_verification.json`](../research/results/wire_stage_verification.json) records the 299-stage integrity check. [`research/results/metrics_113_115.csv`](../research/results/metrics_113_115.csv) contains the small reconstruction sample. The full experiment's large datasets and output traces are not distributed through Git.
-
-The [Results](RESULTS.md) page summarizes completed measurements and distinguishes the older 50-frame image-quality evaluation from the later 299-update protocol.
