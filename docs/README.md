@@ -9,4 +9,3 @@
 | [Method](ARCHITECTURE.md) | Saliency ranking, precision selection and scheduling |
 | [Data formats](FORMATS.md) | Checkpoints and INT4 weight blocks |
 | [Evaluation](EXPERIMENTS.md) | Stage generation and reconstruction |
-| [Playback comparison](PLAYBACK.md) | Flame Steak video and GIF |
